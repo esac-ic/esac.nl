@@ -9,9 +9,9 @@
         "php": "^8.5",
         "eluceo/ical": "^2.17",
         "intervention/image": "^4.4",
+        "laravel/fortify": "^1.30",
         "laravel/framework": "^13.38",
         "laravel/tinker": "^3.0",
-        "laravel/ui": "^4.6",
         "openspout/openspout": "^5.3"
     },
     "require-dev": {
