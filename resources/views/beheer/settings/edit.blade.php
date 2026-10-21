@@ -12,7 +12,7 @@
         <div class="card-body">
             <form method="POST" action="{{ url('/beheer/settings') }}" enctype="multipart/form-data">
                 @csrf
-                @method('PUT')
+            @method('PUT')
             @foreach($settings as $setting)
                 <div class="form-group">
                     <label for="{{ 'setting['. $setting->name . ']' }}">{{ trans('settings.' . $setting->name) }}</label>

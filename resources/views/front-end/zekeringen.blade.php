@@ -35,7 +35,7 @@ TODO: voeg toe moet gewoon plusje worden
                             <div class="form-group">
                                 <button type="submit" class="btn btn-primary">Voeg toe</button>
                             </div>
-                            {{ csrf_field() }}
+                            @csrf
                             </form>
                         @else
                             {{'You need to be logged in to view the zekeringen'}}

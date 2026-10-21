@@ -53,7 +53,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    <label for="emaillbl">Email address</label>
+                    <label for="email">Email address</label>
                     <input type="text" class="form-control" name="email" id="email" value="{{ old('email', '') }}" required>
                 </div>
                 <div class="form-group col-md-6">

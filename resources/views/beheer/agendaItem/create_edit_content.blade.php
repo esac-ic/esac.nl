@@ -12,7 +12,7 @@
             <input type="text" class="form-control" name="shortDescription" id="shortDescription" value="{{ old('shortDescription', ($agendaItem != null) ? $agendaItem->shortDescription : "") }}" required maxlength="100">
         </div>
         <div class="form-group">
-            <label for="content">Content</label>
+            <label for="content_en">Content</label>
             <textarea name="text" id="content_en" class="form-control" cols="50" rows="10">{{ old('text', ($agendaItem != null) ? $agendaItem->text : "") }}</textarea>
         </div>
     </div>

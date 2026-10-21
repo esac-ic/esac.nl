@@ -8,7 +8,7 @@
     <div id="app">
         <form method="POST" action="{{ url('forms/admin/' . $agendaItem->id) }}">
             @csrf
-            {{ csrf_field() }}
+            @csrf
             <div class="card">
                 <div class="card-header">
                     <h3>{{$applicationForm->name}}</h3>

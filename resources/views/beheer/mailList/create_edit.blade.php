@@ -28,7 +28,7 @@
                 <div class="input-group">
                     <input type="text" class="form-control" name="address" id="address" value="{{ old('address', ($mailList != null) ? explode('@',$mailList->getAddress())[0] : "") }}" required aria-describedby="basic-addon3">
                     <div class="input-group-append">
-                        <span class="input-group-text" id="basic-addon3">{{env("MAIL_MAN_DOMAIN")}}</span>
+                        <span class="input-group-text" id="basic-addon3">{{ config('mailman.domain') }}</span>
                     </div>
                 </div>
             </div>

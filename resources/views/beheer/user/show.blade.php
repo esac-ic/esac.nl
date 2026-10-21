@@ -24,7 +24,7 @@
             @if($user->isPendingMember() and \Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
                 <form method="POST" action="{{ url('/users/'.$user->id . '/approveAsPendingMember') }}">
                     @csrf
-                    @method('PATCH')
+                @method('PATCH')
                 <button type="submit" class="btn btn-success"><em class="ion-checkmark"></em> {{'Approve as member'}}</button>
                 </form>
                 
@@ -40,7 +40,7 @@
                 @if($user->isOldMember() and \Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
                     <form method="POST" action="{{ url('/users/'.$user->id . '/makeActiveMember') }}">
                         @csrf
-                        @method('PATCH')
+                    @method('PATCH')
                         <button type="submit" class="btn btn-success"><em class="ion-plus"></em> {{'Make active member'}}</button>
                     </form>
                 @endif
@@ -64,7 +64,7 @@
                     @if($user->isActiveMember())
                         <form method="POST" action="{{ url('/users/'.$user->id . '/removeAsActiveMember') }}">
                             @csrf
-                            @method('PATCH')
+                        @method('PATCH')
                         <button type="submit" class="btn btn-danger"><em class="ion-trash-a"></em> {{'Remove as active member'}}</button>
                         </form>
                     @endif
@@ -277,7 +277,7 @@
                                     </a>
                                     <form method="POST" action="{{ url('/users/' . $user->id . '/addCertificate/' . $certificate->id) }}" id="{{ "delete-usercertificate-$certificate->id" }}">
                                         @csrf
-                                        @method('DELETE')
+                                    @method('DELETE')
                                     </form>
                                 </td>
                             </tr>

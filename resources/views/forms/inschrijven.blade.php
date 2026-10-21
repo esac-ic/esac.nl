@@ -4,7 +4,7 @@
 <div class="container intro-container" id="app">
     <form method="POST" action="{{ url($route) }}">
         @csrf
-    {{ csrf_field() }}
+    @csrf
         <div class="card">
             <div class="card-header">
                 <h3>{{ $applicationForm->name }}</h3>
