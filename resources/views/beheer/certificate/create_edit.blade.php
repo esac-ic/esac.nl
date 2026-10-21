@@ -24,21 +24,23 @@
             <h3>{{$fields['title']}}</h3>
         </div>
         <div class="card-body">
-            {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+            <form method="POST" action="{{ url($fields['url']) }}">
+                @csrf
+                @method($fields['method'])
             <div class="form-group">
-                {!! Form::label('name', 'Name') !!}
-                {!! Form::text('name', ($certificate != null) ? $certificate->name : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="name">Name</label>
+                <input type="text" class="form-control" name="name" id="name" value="{{ old('name', ($certificate != null) ? $certificate->name : "") }}" required>
             </div>
             <div class="form-group">
-                {!! Form::label('abbreviation', 'Abbreviation') !!}
-                {!! Form::text('abbreviation', ($certificate != null) ? $certificate->abbreviation : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="abbreviation">Abbreviation</label>
+                <input type="text" class="form-control" name="abbreviation" id="abbreviation" value="{{ old('abbreviation', ($certificate != null) ? $certificate->abbreviation : "") }}" required>
             </div>
         </div>
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Save</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ ($certificate == null) ? ('/certificates') : ('/certificates/' . $certificate->id)}}">{{'Cancel'}}</a>
     </div>
 @endsection

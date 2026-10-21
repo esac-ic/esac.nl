@@ -23,17 +23,23 @@
     <div class="card">
         <div class="card-header"><h3>{{$fields['title']}}</h3></div>
         <div class="card-body">
-            {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+            <form method="POST" action="{{ url($fields['url']) }}">
+                @csrf
+                @method($fields['method'])
             <div class="form-group">
-                {!! Form::label('certificate_id', 'Certificate') !!}
-                {!! Form::select('certificate_id',$certificates, ($userCertificate != null) ? $userCertificate->certificate_id : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="certificate_id">Certificate</label>
+                <select name="certificate_id" id="certificate_id" class="form-control" required>
+                    @foreach ($certificates as $optionValue => $optionLabel)
+                        <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('certificate_id', ($userCertificate != null) ? $userCertificate->certificate_id : ""))>{{ $optionLabel }}</option>
+                    @endforeach
+                </select>
             </div>
         </div>
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Save</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ URL::previous() }}">{{'Cancel'}}</a>
     </div>
 </div>

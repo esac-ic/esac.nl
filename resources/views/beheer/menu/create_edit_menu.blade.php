@@ -3,25 +3,25 @@
     <div class="card-body">
         <div class="form-row">
             <div class="form-group col-md-6">
-                {!! Form::label('name', 'Name') !!}
-                {!! Form::text('name', ($page != null) ? $page->name : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="name">Name</label>
+                <input type="text" class="form-control" name="name" id="name" value="{{ old('name', ($page != null) ? $page->name : "") }}" required>
             </div>
             @if($page === null || $page->editable)
                 <div class="form-group col-md-6">
-                    {!! Form::label('urlName', 'URL name') !!}
-                    {!! Form::text('urlName', ($page != null) ? $page->urlName : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="urlName">URL name</label>
+                    <input type="text" class="form-control" name="urlName" id="urlName" value="{{ old('urlName', ($page != null) ? $page->urlName : "") }}" required>
                 </div>
             @endif
         </div>
         <div class="form-row">
             <div class="col-md-6">
                 <div class="form-group form-check">
-                    {!! Form::checkbox("menuItem",0,($page != null) ? ($page->menuItem) ? "checked" : "" : "",["class" => "form-check-input","id" => "menuItem"]) !!}
-                    {!! Form::label("menuItem", 'Show page in menu', ["class" => "form-check-label"]) !!}
+                    <input type="checkbox" class="form-check-input" name="menuItem" id="menuItem" value="0" @checked(old('menuItem', ! session()->hasOldInput() && $page != null && $page->menuItem))>
+                    <label for="menuItem" class="form-check-label">Show page in menu</label>
                 </div>
                 <div class="form-group form-check">
-                    {!! Form::checkbox("login",0,($page != null) ? ($page->login) ? "checked" : "" : "",["class" => "form-check-input", "id" => "login"]) !!}
-                    {!! Form::label("login", 'User needs to be logged in to view the page', ["class" => "form-check-label"]) !!}
+                    <input type="checkbox" class="form-check-input" name="login" id="login" value="0" @checked(old('login', ! session()->hasOldInput() && $page != null && $page->login))>
+                    <label for="login" class="form-check-label">User needs to be logged in to view the page</label>
                 </div>
             </div>
         </div>
