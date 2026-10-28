@@ -30,7 +30,7 @@
                 <label for="certificate_id">Certificate</label>
                 <select name="certificate_id" id="certificate_id" class="form-control" required>
                     @foreach ($certificates as $optionValue => $optionLabel)
-                        <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('certificate_id', ($userCertificate != null) ? $userCertificate->certificate_id : ""))>{{ $optionLabel }}</option>
+                        <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('certificate_id', ($userCertificate != null) ? $userCertificate->id : ""))>{{ $optionLabel }}</option>
                     @endforeach
                 </select>
             </div>

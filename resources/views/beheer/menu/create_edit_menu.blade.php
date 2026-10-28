@@ -16,11 +16,11 @@
         <div class="form-row">
             <div class="col-md-6">
                 <div class="form-group form-check">
-                    <input type="checkbox" class="form-check-input" name="menuItem" id="menuItem" value="0" @checked(old('menuItem', ! session()->hasOldInput() && $page != null && $page->menuItem))>
+                    <input type="checkbox" class="form-check-input" name="menuItem" id="menuItem" value="1" @checked(old('menuItem', ! session()->hasOldInput() && $page != null && $page->menuItem))>
                     <label for="menuItem" class="form-check-label">Show page in menu</label>
                 </div>
                 <div class="form-group form-check">
-                    <input type="checkbox" class="form-check-input" name="login" id="login" value="0" @checked(old('login', ! session()->hasOldInput() && $page != null && $page->login))>
+                    <input type="checkbox" class="form-check-input" name="login" id="login" value="1" @checked(old('login', ! session()->hasOldInput() && $page != null && $page->login))>
                     <label for="login" class="form-check-label">User needs to be logged in to view the page</label>
                 </div>
             </div>
