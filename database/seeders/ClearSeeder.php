@@ -26,7 +26,9 @@ class ClearSeeder extends Seeder
      */
     public static function shouldClearMailLists(): bool
     {
-        return app()->environment('local', 'testing') && config('mailman.clear_on_seed') === true;
+        return app()->environment('local', 'testing')
+            && config('mailman.clear_on_seed') === true
+            && config('maillist.driver') === 'mailman';
     }
 
     /**

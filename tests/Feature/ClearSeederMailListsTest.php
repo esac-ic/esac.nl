@@ -38,6 +38,14 @@ class ClearSeederMailListsTest extends TestCase
         $this->assertFalse(ClearSeeder::shouldClearMailLists());
     }
 
+    public function test_never_empties_google_workspace_groups()
+    {
+        Config::set('mailman.clear_on_seed', true);
+        Config::set('maillist.driver', 'google');
+
+        $this->assertFalse(ClearSeeder::shouldClearMailLists());
+    }
+
     public function test_empties_the_local_mail_lists_with_the_opt_in()
     {
         Config::set('mailman.clear_on_seed', true);
