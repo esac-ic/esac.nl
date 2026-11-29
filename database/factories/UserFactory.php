@@ -27,7 +27,8 @@ class UserFactory extends Factory
             'houseNumber' => fake()->randomNumber(),
             'city' => fake()->city(),
             'zipcode' => fake()->postcode(),
-            'country' => fake()->country(),
+            // at most the 50 characters e-Boekhouden allows (Faker has a few longer ones)
+            'country' => fake()->valid(fn (string $country) => mb_strlen($country) <= 50)->country(),
             'phonenumber' => fake()->unique()->phoneNumber(),
             'phonenumber_alt' => fake()->phoneNumber(),
             'emergencyNumber' => fake()->phoneNumber(),
