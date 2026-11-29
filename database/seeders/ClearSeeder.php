@@ -22,6 +22,14 @@ use Illuminate\Database\Seeder;
 class ClearSeeder extends Seeder
 {
     /**
+     * Only remove all mail lists locally and when opted in, NEVER in prod like environments.
+     */
+    public static function shouldClearMailLists(): bool
+    {
+        return app()->environment('local', 'testing') && config('mailman.clear_on_seed') === true;
+    }
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -29,12 +37,14 @@ class ClearSeeder extends Seeder
     public function run(MailListFacade $mailListFacade)
     {
         // Clean out the mail lists (because without this each local re-seed keeps cluttering the mail lists with non-existent users)
-        try {
-            collect($mailListFacade->getAllMailListIds())->each($mailListFacade->deleteAllUsersFromMailList(...));
-        } catch (Exception $e) {
-            \Log::error($e->getMessage());
+        if (self::shouldClearMailLists()) {
+            try {
+                collect($mailListFacade->getAllMailListIds())->each($mailListFacade->deleteAllUsersFromMailList(...));
+            } catch (Exception $e) {
+                \Log::error($e->getMessage());
+            }
         }
-        
+
         Zekering::getQuery()->delete();
         Certificate::getQuery()->delete();
         MenuItem::getQuery()->delete();
@@ -47,6 +57,6 @@ class ClearSeeder extends Seeder
         User::getQuery()->delete();
         Rol::getQuery()->delete();
         UserEventLogEntry::getQuery()->delete();
-        
+
     }
 }

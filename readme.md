@@ -72,6 +72,7 @@ On WSL you have 2 places where you can store/edit files:
 	curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=reunist@esac.nl"
 	```
 	(`restadmin`/`restpass` are the `MAIL_MAN_USERNAME`/`MAIL_MAN_PASSWORD` defaults from `.env.example`, change these if you changed them in the .env)
+	`php artisan db:seed` empties these local lists again because `.env.example` sets `MAIL_MAN_CLEAR_ON_SEED=true`. Never set that in an `.env` whose `MAIL_MAN_URL` points to the real Mailman server; outside the `local` and `testing` environments it is refused anyway.
 7. Visit http://localhost:8000
 
 When you are done, you can stop the server with `docker compose down`
