@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -11,10 +13,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        User::all()->each(function ($user) {
-            // Force the mutator to run to format the IBAN
-            $user->IBAN = $user->IBAN;
-            $user->save();
+        DB::table('users')->whereNotNull('IBAN')->orderBy('id')->each(function ($user) {
+            $iban = User::normalizeIban($user->IBAN);
+            if ($iban !== $user->IBAN) {
+                DB::table('users')->where('id', $user->id)->update(['IBAN' => $iban]);
+            }
         });
 
         Schema::table('users', function (Blueprint $table) {

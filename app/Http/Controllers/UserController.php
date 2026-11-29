@@ -10,7 +10,6 @@ use App\Models\Rol;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Rules\EmailDomainValidator;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
@@ -36,14 +35,6 @@ class UserController extends Controller
         $this->middleware('authorize:' . Config::get('constants.Administrator') . ',' . Config::get('constants.Certificate_administrator'))->only(['index']);
 
         $this->_userRepository = $userRepository;
-    }
-
-    // Make sure the IBAN is correctly formatted:
-    protected function IBAN(): Attribute
-    {
-        return Attribute::make(
-            set: fn (string $value) => strtoupper(str_replace(' ', '', $value)),
-        );
     }
 
     //gives the user views
@@ -131,15 +122,15 @@ class UserController extends Controller
                 'kind_of_member' => $user->kind_of_member,
             ]);
         }
-        
+
         $this->validateInput($request, $user->id);
-        
+
         if ($user->email != $request['email']) {
             $mailListFacade->updateUserEmailForAllMailList($user, $user->email, $request['email']);
         }
-        
+
         $this->_userRepository->update($user->id, $request->all());
-        
+
         if (Auth::user()->hasRole(Config::get('constants.Administrator'))) {
             $this->_userRepository->addRols($user->id, $request->get('roles', []));
         }
@@ -199,6 +190,11 @@ class UserController extends Controller
 
     private function validateInput(Request $request, int $userId = null)
     {
+        // validate the IBAN as it will be stored: without spaces and in capitals
+        if ($request->filled('IBAN')) {
+            $request->merge(['IBAN' => User::normalizeIban($request->input('IBAN'))]);
+        }
+
         $this->validate($request, [
             'email' => [
                 'required',

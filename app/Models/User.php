@@ -23,7 +23,7 @@ use RuntimeException;
 class User extends Authenticatable
 {
     use Notifiable, HasFactory, SoftDeletes;
-    
+
     /**
      * The attributes that are mass assignable.
      *
@@ -63,11 +63,11 @@ class User extends Authenticatable
     protected $hidden = [
         'password', 'remember_token',
     ];
-    
+
     /**
      * All possible member types.
      * use trans('key') for nicely formatted string
-     * 
+     *
      * @var array
      */
     public const KINDS_OF_MEMBER = [
@@ -79,7 +79,7 @@ class User extends Authenticatable
         "trainer",
         "relationship",
     ];
-    
+
     protected $casts = [
         'birthDay' => 'date',
     ];
@@ -98,7 +98,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(ApplicationResponse::class);
     }
-    
+
+    public static function normalizeIban(?string $iban): ?string
+    {
+        return $iban === null ? null : strtoupper(preg_replace('/\s+/', '', $iban));
+    }
+
+    protected function IBAN(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => self::normalizeIban($value),
+        );
+    }
+
     /**
      * Format birthday
      *
@@ -120,7 +132,7 @@ class User extends Authenticatable
         }
         return false;
     }
-    
+
     /**
      * Returns a string of the certificate abbreviations in the format "abbr, abbr, ..."
      * @return string
@@ -142,7 +154,7 @@ class User extends Authenticatable
     {
         return count($this->roles) > 0;
     }
-    
+
     /**
      * Returns the name in the format "firstname preposition lastname".
      * @return string
@@ -157,7 +169,7 @@ class User extends Authenticatable
 
         return implode(' ', array_filter($nameParts));
     }
-    
+
     /**
      * Returns the address of the user in the format "street house number".
      * @return string
@@ -166,7 +178,7 @@ class User extends Authenticatable
     {
         return "{$this->street} {$this->houseNumber}";
     }
-    
+
     public function isOldMember(): bool
     {
         return $this->lid_af !== null;
@@ -181,7 +193,7 @@ class User extends Authenticatable
     {
         return ($this->lid_af === null && $this->pending_user === null);
     }
-    
+
     /**
      * Makes a member an inactive/old member.
      * Dispatches a MemberBecameOldMember event.
@@ -198,10 +210,10 @@ class User extends Authenticatable
         if (Auth::user()->id === $this->id) {
             Auth::logout();
         }
-        
+
         MemberBecameOldMember::dispatch($this);
     }
-    
+
     /**
      * Makes a member active.
      * Dispatches an OldMemberBecameMember event
@@ -215,7 +227,7 @@ class User extends Authenticatable
             if (!$this->email) \Log::notice("User " . $this->getName() . " was attempted to made active, but doesn't have an email address");
             return false;
         }
-        
+
         DB::transaction(function () {
             $this->lid_af = null;
             $this->save();
@@ -223,7 +235,7 @@ class User extends Authenticatable
         });
         return true;
     }
-    
+
     /**
      * Approves a pending member as a member.
      * Dispatches a PendingUserApproved event.
@@ -235,7 +247,7 @@ class User extends Authenticatable
         $this->save();
         PendingUserApproved::dispatch($this);
     }
-    
+
     /**
      * Removes a pending member.
      * Dispatches a PendingUserRemovedEvent

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Rules\EmailDomainValidator;
 use Illuminate\Http\Request;
+use Intervention\Validation\Rules\Iban;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Session;
 
@@ -40,7 +41,7 @@ class PendingUserController extends Controller
         $this->validateInput($request);
 
         $this->_userRepository->createPendingUser($request->all());
-        
+
         Session::flash("message", 'Your membership request is pending, we will get back to you as soon as possible');
 
         return redirect('/signup');
@@ -56,12 +57,17 @@ class PendingUserController extends Controller
     public function approveAsPendingMember(Request $request, User $user)
     {
         $user->approveAsPendingMember();
-        
+
         return redirect('users/pending_members');
     }
 
     private function validateInput(Request $request)
     {
+        // validate the IBAN as it will be stored: without spaces and in capitals
+        if ($request->filled('IBAN')) {
+            $request->merge(['IBAN' => User::normalizeIban($request->input('IBAN'))]);
+        }
+
         $this->validate($request, [
             'email' => [
                 'required',
@@ -88,7 +94,7 @@ class PendingUserController extends Controller
             'emergencyzipcode' => 'required|max:255',
             'emergencycountry' => 'required|max:255',
             'birthDay' => 'required|date',
-            'IBAN' => 'required|max:50',
+            'IBAN' => ['required', 'max:50', new Iban()],
             'g-recaptcha-response' => 'required',
             'incasso' => 'required',
             'privacy_policy' => 'required',
