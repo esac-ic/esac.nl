@@ -7,7 +7,7 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class UserFinancialsUpdated implements LoggableUserEventInterface
+class MemberDetailsChanged implements LoggableUserEventInterface
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

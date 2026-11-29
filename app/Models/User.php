@@ -6,7 +6,7 @@ use App\Events\MemberBecameOldMember;
 use App\Events\OldMemberBecameMember;
 use App\Events\PendingUserApproved;
 use App\Events\PendingUserRemoved;
-use App\Events\UserFinancialsUpdated;
+use App\Events\MemberDetailsChanged;
 use App\Models\ApplicationForm\ApplicationResponse;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -264,13 +264,18 @@ class User extends Authenticatable
         $this->delete();
     }
 
-    public static function boot()
-    {
-        parent::boot();
+    public const EBOEKHOUDEN_FIELDS = [
+        'firstname', 'preposition', 'lastname', 'street', 'houseNumber', 'zipcode', 'city', 'country',
+        'phonenumber', 'email', 'IBAN', 'incasso',
+    ];
 
-        self::updating(function ($user) {
-            if(!$user->isDirty(['IBAN', 'incasso'])) return;
-            UserFinancialsUpdated::dispatch($user);
+    protected static function booted(): void
+    {
+       static::created(fn (User $user) => MemberDetailsChanged::dispatch($user));
+        static::updated(function (User $user) {
+            if ($user->wasChanged(self::EBOEKHOUDEN_FIELDS)) {
+                MemberDetailsChanged::dispatch($user);
+            }
         });
     }
 
