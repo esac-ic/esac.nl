@@ -1,39 +1,142 @@
 <?php
+
 namespace App\CustomClasses\Eboekhouden;
 
 use App\Models\User;
-use Carbon\Carbon;
-use Exception;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class EboekhoudenFacade
 {
-    private $eboekhoudenHandler;
-    
-    public function __construct(Eboekhouden $eboekhoudenHandler)
+    private const WRITABLE_FIELDS = [
+        'type', 'code', 'name', 'salutation', 'contact', 'gender', 'address', 'postalCode', 'city', 'country',
+        'address2', 'postalCode2', 'city2', 'country2', 'phoneNumber', 'mobilePhoneNumber', 'faxNumber',
+        'emailAddress', 'emailAddressInvoice', 'emailAddressReminder', 'website', 'note', 'vatNumber', 'inactive',
+        'termOfPayment', 'companyRegistrationNumber', 'iban', 'bic', 'freeText1', 'freeText2', 'freeText3',
+        'freeText4', 'freeText5', 'freeText6', 'freeText7', 'freeText8', 'freeText9', 'freeText10',
+        'doNotReceiveNewsletters', 'ledgerId', 'mandate', 'mandateType', 'mandateId', 'mandateSignedDate',
+    ];
+
+    private const MAX_LENGTHS = [
+        'name' => 100, 'address' => 150, 'postalCode' => 50, 'city' => 50, 'country' => 50,
+        'phoneNumber' => 50, 'emailAddress' => 150, 'iban' => 50, 'note' => 40000,
+    ];
+
+    /** A note when it was changes last (only saves the last change, so it doesnt keep growing) "[esac.nl] <What> by the website on <Y-m-d H:i>" */
+    private const NOTE_LINE = '/^\[esac\.nl\][^\n]*$/m';
+
+    public function __construct(private readonly Eboekhouden $api)
     {
-        $this->eboekhoudenHandler = $eboekhoudenHandler;
     }
 
-    protected function getRelationCode(User $user) {
+    public function isConfigured(): bool
+    {
+        return (string) config('eboekhouden.api_token') !== '';
+    }
+
+    public static function relationCode(User $user): string
+    {
         return "lid_{$user->id}";
     }
-    protected function getRelationInfo(User $user, string $notes = null)
+
+    public function shouldSync(User $user): bool
     {
-        if($user->isPendingMember()) throw new Exception('A pending member should not be added to eboekhouden');
+        return $user->exists && !$user->trashed() && !$user->isPendingMember() && !$user->isOldMember();
+    }
 
-        if(mb_strlen($user->getName()) > 100) throw new Exception('The users name is too long to be added to eboekhouden');
-        if(mb_strlen($user->getAddress()) > 150) throw new Exception('The users adress is too long to be added to eboekhouden');
-        if(mb_strlen($user->zipcode) > 50) throw new Exception('The users zipcode is too long to be added to eboekhouden');
-        if(mb_strlen($user->city) > 50) throw new Exception('The users city is too long to be added to eboekhouden');
-        if(mb_strlen($user->country) > 50) throw new Exception('The users country is too long to be added to eboekhouden');
-        if(mb_strlen($user->phonenumber) > 50) throw new Exception('The users phonenumber is too long to be added to eboekhouden');
-        if(mb_strlen($user->email) > 150) throw new Exception('The users emailAddress is too long to be added to eboekhouden');
-        if(mb_strlen($user->IBAN) > 50) throw new Exception('The users IBAN is too long to be added to eboekhouden');
-        if(mb_strlen($notes) > 40000) throw new Exception('Received relation note that is too long to be added to eboekhouden');
+    /**
+     * Syncs the member and records the result on the user (eboekhouden_synced_at / eboekhouden_sync_error),
+     * so a failure shows on the treasurer's page instead of breaking whatever saved the user.
+     *
+     * @return bool whether the sync succeeded (or wasn't needed)
+     */
+    public function syncSafely(User $user): bool
+    {
+        if (!$this->isConfigured() || !$this->shouldSync($user)) {
+            return true;
+        }
 
+        try {
+            $this->syncRelation($user);
+            $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
+            return true;
+        } catch (Throwable $e) {
+            $message = $e instanceof RequestException ? $e->response->body() : $e->getMessage();
+            Log::error("e-Boekhouden sync of user {$user->id} failed: $message");
+            $user->forceFill(['eboekhouden_sync_error' => mb_substr($message, 0, 1000)])->saveQuietly();
+            return false;
+        }
+    }
+
+    // Allows dryrun and can return a string what would have hapend
+    public function syncRelation(User $user, bool $dryRun = false): string
+    {
+        $relation = $user->eboekhouden_id
+            ? $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all()
+            : $this->findExistingRelation($user);
+
+        if ($relation === null) {
+            $data = $this->ownedFields($user) + $this->newRelationFields($user);
+            $this->assertLengths($data);
+            if ($dryRun) {
+                return 'create';
+            }
+            $created = $this->api->post('/v1/relation', $data);
+            $this->link($user, $created['id']);
+            return 'create';
+        }
+
+        $linking = !$user->eboekhouden_id;
+        if ($linking) {
+            $other = User::withTrashed()->where('eboekhouden_id', $relation['id'])->whereKeyNot($user->id)->first();
+            if ($other) {
+                throw new AmbiguousRelationException(
+                    "The relation {$relation['code']} in e-Boekhouden with this email address is already linked to {$other->getName()} (user {$other->id})"
+                );
+            }
+        }
+        $changes = $this->changes($this->ownedFields($user), $relation);
+        if ($dryRun) {
+            return $linking ? 'link' : ($changes ? 'update' : 'unchanged');
+        }
+        if ($linking) {
+            $this->link($user, $relation['id']);
+        }
+        if ($changes) {
+            $this->writeRelation($relation, $changes);
+        }
+
+        return $linking ? 'link' : ($changes ? 'update' : 'unchanged');
+    }
+
+    private function findExistingRelation(User $user): ?array
+    {
+        $code = self::relationCode($user);
+        $byCode = collect($this->api->get('/v1/relation?' . http_build_query(['code' => $code]))->get('items', []))
+            ->filter(fn ($relation) => ($relation['code'] ?? null) === $code);
+        if ($byCode->isNotEmpty()) {
+            return $this->api->get("/v1/relation/{$byCode->first()['id']}")->all();
+        }
+
+        if (!$user->email) {
+            return null;
+        }
+        $byEmail = collect($this->api->get('/v1/relation?' . http_build_query(['email' => $user->email]))->get('items', []));
+        if ($byEmail->count() > 1) {
+            // Should never happen, but it stays user data so you never know.
+            throw new AmbiguousRelationException(
+                "{$byEmail->count()} relations in e-Boekhouden have the email address {$user->email}, link the right one by hand"
+            );
+        }
+
+        return $byEmail->isNotEmpty() ? $this->api->get("/v1/relation/{$byEmail->first()['id']}")->all() : null;
+    }
+
+    /** name eboekhouden => user mapping */
+    private function ownedFields(User $user): array
+    {
         return [
-            'code' => $this->getRelationCode($user),
             'name' => $user->getName(),
             'address' => $user->getAddress(),
             'postalCode' => $user->zipcode,
@@ -44,62 +147,71 @@ class EboekhoudenFacade
             'emailAddressInvoice' => $user->email,
             'emailAddressReminder' => $user->email,
             'iban' => $user->IBAN,
-            'mandate' => $user->incasso == 1,
-            'mandateType' => 'D',
-            'mandateSignedDate' => $user->created_at->format('Y-m-d'),
-            'termOfPayment' => 21,
-            'type' => 'P',
-            'note' => $notes
+            'mandate' => (bool) $user->incasso,
         ];
     }
 
-    public function syncRelation(User $user)
+    private function newRelationFields(User $user): array
     {
-        if($user->eboekhouden_id == null) $this->createRelation($user);
-        else $this->updateRelation($user);
+        return [
+            'type' => 'P',
+            'code' => self::relationCode($user),
+            'termOfPayment' => 21,
+            'mandateType' => 'D',
+            // TODO: the date the member signed the mandate, which the website doesn't store yet
+            'mandateSignedDate' => $user->created_at?->format('Y-m-d'),
+            'note' => $this->noteLine('created'),
+        ];
     }
-    
-    protected function createRelation(User $user)
+
+    private function changes(array $owned, array $relation): array
     {
-        // The eboekhouden API should catch this, but just in case they change their behaviour
-        //  check if the user isn't already in eboekhouden
-        $users = $this->eboekhoudenHandler->get("/v1/relation?code={$this->getRelationCode($user)}");
-        if($users['count'] > 0) {
-            // Fallback to updating the relation:
-            \Log::error("Found a user without an eboekhouden_id set, that is already in the eboekhouden administration");
-            $user->eboekhouden_id = $users['items']['id'];
-            $user->save();
-            $this->updateRelation($user);
-            return;
+        return array_filter($owned, function ($value, $field) use ($relation) {
+            $current = $relation[$field] ?? null;
+            return is_bool($value) ? $value !== (bool) $current : (string) $value !== (string) $current;
+        }, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** Dont update what hasn't changed, plus add the note */
+    private function writeRelation(array $relation, array $changes): void
+    {
+        $data = array_filter(
+            array_intersect_key($relation, array_flip(self::WRITABLE_FIELDS)),
+            fn ($value) => $value !== null,
+        );
+        $data = array_merge($data, $changes, ['note' => $this->withNoteLine($relation['note'] ?? '', 'updated')]);
+        $this->assertLengths($data);
+
+        $this->api->patch("/v1/relation/{$relation['id']}", $data);
+    }
+
+    private function link(User $user, int $relationId): void
+    {
+        // quietly: this runs while syncing a save of the user, it must not trigger another sync
+        $user->forceFill(['eboekhouden_id' => $relationId])->saveQuietly();
+    }
+
+    private function noteLine(string $what): string
+    {
+        return '[esac.nl] ' . ucfirst($what) . ' by the website on ' . now()->format('Y-m-d H:i');
+    }
+
+    /** Replaces the website's line in the note (or adds it), so the note doesn't grow with every sync. */
+    private function withNoteLine(string $note, string $what): string
+    {
+        $line = $this->noteLine($what);
+        return preg_match(self::NOTE_LINE, $note)
+            ? preg_replace(self::NOTE_LINE, $line, $note, 1)
+            : ltrim(rtrim($note) . "\n" . $line);
+    }
+
+    /** @throws RelationDataTooLongException */
+    private function assertLengths(array $data): void
+    {
+        foreach (self::MAX_LENGTHS as $field => $max) {
+            if (isset($data[$field]) && mb_strlen((string) $data[$field]) > $max) {
+                throw new RelationDataTooLongException("The $field is longer than the $max characters e-Boekhouden allows");
+            }
         }
-
-        $date = Carbon::now()->toDateTimeString();
-        $result = $this->eboekhoudenHandler->post('/v1/relation', 
-            $this->getRelationInfo($user, "[{$date}] Created by esac.nl")
-        );
-
-        $user->eboekhouden_id = $result['id'];
-        $user->save();
-
-        // TODO add a subscription (once this is possible with the eboekhouden API)
     }
-
-    protected function updateRelation(User $user)
-    {
-        if($user->eboekhouden_id == null) throw new Exception('Cannot update a user that does not have an eboekhouden id (it hasn\'t been added to eboekhouden yet)');
-
-        $response = $this->eboekhoudenHandler->get("/v1/relation/{$user->eboekhouden_id}");
-        if($response['code'] != $this->getRelationCode($user))
-            throw new Exception("User code wasn\'t the expected value in eboekhouden (found {$response['code']} instead of {$this->getRelationCode($user)}");
-
-
-        $currentNotes = $response['note'];
-        $date = Carbon::now()->toDateTimeString();
-        $this->eboekhoudenHandler->patch("/v1/relation/{$user->eboekhouden_id}",
-            $this->getRelationInfo($user, $currentNotes . "\n[{$date}] Updated by esac.nl")
-        );
-
-        // TODO possibly update the subscription (once this is possible with the eboekhouden API)
-    }
-
 }

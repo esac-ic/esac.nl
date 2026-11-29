@@ -3,15 +3,13 @@
 namespace App\Listeners;
 
 use App\CustomClasses\Eboekhouden\EboekhoudenFacade;
-use App\Events\PendingUserRemoved;
-use App\Events\UserFinancialsUpdated;
+use App\Events\MemberDetailsChanged;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use ReflectionClass;
 
 class SyncMemberToEboekhouden implements ShouldQueue
 {
     private EboekhoudenFacade $eboekhouden;
-    
+
     /**
      * Create the event listener.
      *
@@ -25,8 +23,10 @@ class SyncMemberToEboekhouden implements ShouldQueue
     /**
      * Handle the event.
      */
-    public function handle(UserFinancialsUpdated $event): void
+    public function handle(MemberDetailsChanged $event): void
     {
-        $this->eboekhouden->syncRelation($event->user);
+        // never throws: a failed sync is recorded on the user and shown on the treasurer's page,
+        // it must not break saving the member
+        $this->eboekhouden->syncSafely($event->user);
     }
 }
