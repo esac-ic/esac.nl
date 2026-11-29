@@ -10,11 +10,11 @@ use App\Models\Rol;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Rules\EmailDomainValidator;
+use App\Validation\MemberDetailsRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Session;
-use Intervention\Validation\Rules\Iban;
 use Maatwebsite\Excel\Facades\Excel;
 
 class UserController extends Controller
@@ -203,17 +203,8 @@ class UserController extends Controller
                 'unique:users,email,' . $userId, // Exclude the user being edited's email
                 new EmailDomainValidator(),
             ],
-            // firstname . ' ' .preposition . ' ' .  lastname must at maximum 100 characters long (for eboekhouden)
-            'firstname' => 'required|max:40',
-            'preposition' => 'max:18',
-            'lastname' => 'required|max:40',
-            // street . ' ' .houseNumber must at maximum 150 characters long (for eboekhouden)
-            'street' => 'required|max:100',
-            'houseNumber' => 'required|max:49',
-            'city' => 'required|max:50',
-            'zipcode' => 'required|max:50',
-            'country' => 'required|max:50',
-            'phonenumber' => 'required|max:50',
+            // name, address, phone number and IBAN: the same rules (and e-Boekhouden's limits) for sign-up and editing
+            ...MemberDetailsRules::rules(),
             'emergencyNumber' => 'required|max:255',
             'emergencyHouseNumber' => 'required|max:255',
             'emergencystreet' => 'required|max:255',
@@ -221,7 +212,6 @@ class UserController extends Controller
             'emergencyzipcode' => 'required|max:255',
             'emergencycountry' => 'required|max:255',
             'birthDay' => 'required|date',
-            'IBAN' => ['required', 'max:50', new Iban()],
         ]);
 
         // These fields are only required for administrators.
