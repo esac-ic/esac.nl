@@ -32,6 +32,7 @@ class EventServiceProvider extends ServiceProvider
         ],
         \App\Events\MemberDetailsChanged::class => [
             \App\Listeners\SyncMemberToEboekhouden::class,
+            \App\Listeners\LogMemberDetailsChanged::class,
         ],
     ];
 

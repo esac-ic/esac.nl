@@ -278,10 +278,11 @@ class User extends Authenticatable
                 $user->incasso_signed_at = $user->incasso ? now() : null;
             }
         });
-        static::created(fn (User $user) => MemberDetailsChanged::dispatch($user));
+        static::created(fn (User $user) => MemberDetailsChanged::dispatch($user, [], Auth::id()));
         static::updated(function (User $user) {
             if ($user->wasChanged(self::EBOEKHOUDEN_FIELDS)) {
-                MemberDetailsChanged::dispatch($user);
+                $changed = array_values(array_intersect(self::EBOEKHOUDEN_FIELDS, array_keys($user->getChanges())));
+                MemberDetailsChanged::dispatch($user, $changed, Auth::id());
             }
         });
     }
