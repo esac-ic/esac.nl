@@ -17,6 +17,7 @@ class TreasurerPageTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+    private ?array $sessionError = null;
     /** @var array<int, array> relations "in e-Boekhouden" */
     private array $relations = [];
 
@@ -33,7 +34,9 @@ class TreasurerPageTest extends TestCase
         Http::fake(function (Request $request) {
             $path = parse_url($request->url(), PHP_URL_PATH);
             if ($path === '/v1/session') {
-                return Http::response(['token' => 'session-token', 'expiresIn' => 3600]);
+                return $this->sessionError
+                    ? Http::response($this->sessionError, 400)
+                    : Http::response(['token' => 'session-token', 'expiresIn' => 3600]);
             }
             if ($request->method() === 'GET' && $path === '/v1/relation') {
                 // like the real API: exact but case-insensitive filters, items only have id, type and code
@@ -103,6 +106,32 @@ class TreasurerPageTest extends TestCase
             ->assertSee('Left, still active in e-Boekhouden (1)')
             ->assertSee('Leaver')
             ->assertSee('Unsynced');
+    }
+
+    public function test_an_expired_api_token_is_shown_at_the_top()
+    {
+        $this->sessionError = ['lockoutMinutes' => null, 'type' => 'security', 'code' => 'API_SESSION_004', 'title' => 'Access token has expired.', 'status' => 400];
+
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))
+            ->assertOk()
+            ->assertSee('The e-Boekhouden API token has expired');
+    }
+
+    public function test_an_invalid_api_token_is_shown_at_the_top()
+    {
+        $this->sessionError = ['lockoutMinutes' => null, 'type' => 'security', 'code' => 'API_SESSION_005', 'title' => 'Access token is invalid.', 'status' => 400];
+
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))
+            ->assertOk()
+            ->assertSee('The e-Boekhouden API token is invalid');
+    }
+
+    public function test_no_warning_when_the_connection_works()
+    {
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))
+            ->assertOk()
+            ->assertDontSee('API token')
+            ->assertDontSee('refused the connection');
     }
 
     public function test_only_administrators_can_open_the_page()

@@ -3,6 +3,7 @@
 namespace App\CustomClasses\Eboekhouden;
 
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -53,6 +54,25 @@ class EboekhoudenFacade
     public function isConfigured(): bool
     {
         return (string) config('eboekhouden.api_token') !== '';
+    }
+
+    public function connectionProblem(): ?string
+    {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+        try {
+            $this->api->get('/v1/relation?limit=1');
+            return null;
+        } catch (RequestException $e) {
+            return match ($e->response->json('code')) {
+                'API_SESSION_004' => 'The e-Boekhouden API token has expired: create a new one in e-Boekhouden and set it as EBOEKHOUDEN_API_TOKEN. Until then nothing is synced.',
+                'API_SESSION_005' => 'The e-Boekhouden API token is invalid: check EBOEKHOUDEN_API_TOKEN. Until then nothing is synced.',
+                default => 'e-Boekhouden refused the connection (' . ($e->response->json('title') ?? "HTTP {$e->response->status()}") . '). Until it works nothing is synced.',
+            };
+        } catch (ConnectionException) {
+            return "e-Boekhouden can't be reached right now, syncing fails until it can.";
+        }
     }
 
     public static function relationCode(User $user): string

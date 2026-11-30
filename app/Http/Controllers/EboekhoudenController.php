@@ -38,6 +38,7 @@ class EboekhoudenController extends Controller
 
         return view('beheer.eboekhouden.index', [
             'configured' => $this->eboekhouden->isConfigured(),
+            'connectionProblem' => $this->eboekhouden->connectionProblem(),
             'notSynced' => (clone $active)
                 ->where(fn ($query) => $query->whereNull('eboekhouden_id')->orWhereNotNull('eboekhouden_sync_error'))
                 ->orderBy('lastname')->get(),

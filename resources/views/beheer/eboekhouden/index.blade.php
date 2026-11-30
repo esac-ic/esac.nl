@@ -21,6 +21,9 @@
     @unless($configured)
         <div class="alert alert-warning">EBOEKHOUDEN_API_TOKEN is not set, nothing is synced.</div>
     @endunless
+    @if($connectionProblem)
+        <div class="alert alert-danger">{{ $connectionProblem }}</div>
+    @endif
     <p>
         New members get a relation in e-Boekhouden when they are approved, changes to their details are synced.
         Members who leave keep their relation until you deactivate it below. e-Boekhouden can't delete relations,
