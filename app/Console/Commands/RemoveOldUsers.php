@@ -63,6 +63,9 @@ class RemoveOldUsers extends Command
                 'incasso' => false,
                 'incasso_signed_at' => null,
                 'remark' => null,
+                // These can contain/be linked to personal data
+                'eboekhouden_sync_error' => null,
+                'eboekhouden_synced_at' => null,
             ]);
     }
 }
