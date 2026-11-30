@@ -161,6 +161,20 @@ class RelationSyncTest extends TestCase
         $this->assertSame('Old Name', $this->relations[$relation['id']]['name']);
     }
 
+    public function test_the_already_linked_error_says_how_the_relation_was_found()
+    {
+        $first = $this->member(['email' => 'first@example.org']);
+        $second = $this->member(['email' => 'second@example.org']);
+        $relation = $this->relation(['code' => "lid_{$second->id}", 'emailAddress' => 'first@example.org']);
+        User::withoutEvents(fn () => $first->forceFill(['eboekhouden_id' => $relation['id']])->save());
+
+        $this->assertFalse($this->facade()->syncSafely($second));
+
+        $error = $second->fresh()->eboekhouden_sync_error;
+        $this->assertStringContainsString("lid_{$second->id} in e-Boekhouden (found by its code) is already linked to {$first->getName()}", $error);
+        $this->assertStringNotContainsString('email', $error);
+    }
+
     public function test_two_relations_with_the_member_email_are_not_guessed()
     {
         $user = $this->member();

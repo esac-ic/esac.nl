@@ -165,8 +165,9 @@ class EboekhoudenFacade
         if ($linking) {
             $other = User::withTrashed()->where('eboekhouden_id', $relation['id'])->whereKeyNot($user->id)->first();
             if ($other) {
+                $foundBy = ($relation['code'] ?? null) === self::relationCode($user) ? 'its code' : 'this email address';
                 throw new AmbiguousRelationException(
-                    "The relation {$relation['code']} in e-Boekhouden with this email address is already linked to {$other->getName()} (user {$other->id})"
+                    "The relation {$relation['code']} in e-Boekhouden (found by $foundBy) is already linked to {$other->getName()} (user {$other->id})"
                 );
             }
         }
