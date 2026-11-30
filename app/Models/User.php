@@ -102,7 +102,11 @@ class User extends Authenticatable
 
     public static function normalizeIban(?string $iban): ?string
     {
-        return $iban === null ? null : strtoupper(preg_replace('/\s+/', '', $iban));
+        if ($iban === null) {
+            return null;
+        }
+       $withoutSpaces = preg_replace('/[\s\x{00A0}\x{2007}\x{202F}]+/u', '', $iban) ?? preg_replace('/\s+/', '', $iban);
+        return strtoupper($withoutSpaces);
     }
 
     protected function IBAN(): Attribute

@@ -32,6 +32,36 @@ class IbanFormatTest extends TestCase
         $this->assertSame('NL02ABNA0123456789', $user->fresh()->IBAN);
     }
 
+    public static function pastedSpaces(): array
+    {
+        return [
+            'no-break space' => ["NL02\u{00A0}ABNA\u{00A0}0123\u{00A0}4567\u{00A0}89"],
+            'narrow no-break space' => ["NL02\u{202F}ABNA\u{202F}0123\u{202F}4567\u{202F}89"],
+            'tab and newline' => ["NL02\tABNA 0123\n4567 89"],
+        ];
+    }
+
+    /** @dataProvider pastedSpaces */
+    public function test_an_iban_pasted_with_other_spaces_is_normalized(string $iban)
+    {
+        $this->assertSame('NL02ABNA0123456789', User::normalizeIban($iban));
+    }
+
+    public function test_an_iban_with_invalid_utf8_is_still_normalized()
+    {
+        $this->assertSame("NL02ABNA\xFF0123456789", User::normalizeIban("nl02 abna\xFF 0123 4567 89"));
+    }
+
+    public function test_signup_accepts_an_iban_pasted_with_no_break_spaces()
+    {
+        Event::fake();
+
+        $this->post(route('user.signup'), $this->signupData("NL02\u{00A0}ABNA\u{00A0}0123\u{00A0}4567\u{00A0}89"))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('NL02ABNA0123456789', User::firstWhere('email', 'new@esac.nl')->IBAN);
+    }
+
     public function test_the_iban_can_be_emptied()
     {
         Event::fake();
