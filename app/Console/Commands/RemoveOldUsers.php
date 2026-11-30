@@ -61,6 +61,7 @@ class RemoveOldUsers extends Command
                 'kind_of_member' => null,
                 'IBAN' => null,
                 'incasso' => false,
+                'incasso_signed_at' => null,
                 'remark' => null,
             ]);
     }

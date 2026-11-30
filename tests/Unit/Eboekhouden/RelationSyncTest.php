@@ -205,6 +205,67 @@ class RelationSyncTest extends TestCase
         $this->assertTrue($this->relations[$relation['id']]['inactive']);
     }
 
+    public function test_the_mandate_is_signed_on_the_day_incasso_was_turned_on()
+    {
+        $this->travelTo('2026-03-04 12:00');
+        $user = User::factory()->member()->create(['email' => 'piet@example.org', 'incasso' => true]); // created: synced
+        $this->assertSame('2026-03-04', $user->fresh()->incasso_signed_at->format('Y-m-d'));
+
+        [$post] = $this->sent('POST', '/v1/relation');
+        $this->assertTrue($post['mandate']);
+        $this->assertSame('D', $post['mandateType']);
+        $this->assertSame('2026-03-04', $post['mandateSignedDate']);
+    }
+
+    public function test_no_mandate_details_without_incasso()
+    {
+        $user = $this->member(['incasso' => false]);
+
+        $this->facade()->syncRelation($user);
+
+        [$post] = $this->sent('POST', '/v1/relation');
+        $this->assertFalse($post['mandate']);
+        $this->assertArrayNotHasKey('mandateType', $post->data());
+        $this->assertArrayNotHasKey('mandateSignedDate', $post->data());
+    }
+
+    public function test_turning_on_incasso_gives_a_new_mandate_and_turning_it_off_keeps_the_details()
+    {
+        $user = $this->member(['incasso' => false]);
+        $relation = $this->relation(['code' => "lid_{$user->id}", 'emailAddress' => 'piet@example.org', 'mandate' => false, 'mandateType' => 'E', 'mandateSignedDate' => '2019-09-01']);
+        User::withoutEvents(fn () => $user->forceFill(['eboekhouden_id' => $relation['id']])->save());
+
+        $this->travelTo('2026-05-06 09:00');
+        $user->update(['incasso' => true]); // updated: synced
+        $this->assertSame('2026-05-06', $user->fresh()->incasso_signed_at->format('Y-m-d'));
+        $this->assertTrue($this->relations[$relation['id']]['mandate']);
+        $this->assertSame('D', $this->relations[$relation['id']]['mandateType']);
+        $this->assertSame('2026-05-06', $this->relations[$relation['id']]['mandateSignedDate']);
+        $this->assertSame('unchanged', $this->facade()->syncRelation($user->fresh())->action);
+
+        $this->travelTo('2026-07-08 09:00');
+        $user->fresh()->update(['incasso' => false]);
+        $this->assertNull($user->fresh()->incasso_signed_at);
+        $this->assertFalse($this->relations[$relation['id']]['mandate']);
+        $this->assertSame('2026-05-06', $this->relations[$relation['id']]['mandateSignedDate']);
+    }
+
+    public function test_a_linked_mandate_without_a_date_gets_one_and_a_dated_one_is_kept()
+    {
+        $user = $this->member();
+        User::withoutEvents(fn () => $user->forceFill(['incasso_signed_at' => '2025-02-03'])->save());
+        $undated = $this->relation(['emailAddress' => 'piet@example.org', 'mandate' => true, 'mandateType' => '', 'mandateSignedDate' => '']);
+
+        $this->facade()->syncRelation($user->fresh());
+
+        $this->assertSame('D', $this->relations[$undated['id']]['mandateType']);
+        $this->assertSame('2025-02-03', $this->relations[$undated['id']]['mandateSignedDate']);
+
+        // the treasurer corrects the date in e-Boekhouden: the website keeps it
+        $this->relations[$undated['id']]['mandateSignedDate'] = '2024-12-01';
+        $this->assertSame('unchanged', $this->facade()->syncRelation($user->fresh())->action);
+    }
+
     public function test_too_long_data_is_refused_in_characters()
     {
         $user = $this->member(['firstname' => str_repeat('é', 60), 'lastname' => str_repeat('ë', 41)]);

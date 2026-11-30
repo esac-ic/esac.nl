@@ -98,7 +98,7 @@ class EboekhoudenFacade
             : $this->findExistingRelation($user);
 
         if ($relation === null) {
-            $data = $this->ownedFields($user) + $this->newRelationFields($user);
+            $data = $this->ownedFields($user) + $this->mandateFields($user, null) + $this->newRelationFields($user);
             $this->assertLengths($data);
             if ($dryRun) {
                 return new SyncResult('create');
@@ -117,7 +117,7 @@ class EboekhoudenFacade
                 );
             }
         }
-        $changes = $this->changes($this->ownedFields($user), $relation);
+        $changes = $this->changes($this->ownedFields($user), $relation) + $this->mandateFields($user, $relation);
         $result = new SyncResult($linking ? 'link' : ($changes ? 'update' : 'unchanged'), $relation);
         if ($dryRun) {
             return $result;
@@ -179,11 +179,25 @@ class EboekhoudenFacade
             'type' => 'P',
             'code' => self::relationCode($user),
             'termOfPayment' => 21,
-            'mandateType' => 'D',
-            // TODO: the date the member signed the mandate, which the website doesn't store yet
-            'mandateSignedDate' => $user->created_at?->format('Y-m-d'),
             'note' => $this->noteLine('created'),
         ];
+    }
+
+    private function mandateFields(User $user, ?array $relation): array
+    {
+        if (!$user->incasso) {
+            return [];
+        }
+        $hasMandate = (bool) ($relation['mandate'] ?? false);
+        $fields = [];
+        if (!$hasMandate || empty($relation['mandateType'])) {
+            $fields['mandateType'] = 'D'; // continuous (recurring), not a one-time collection
+        }
+        if (!$hasMandate || empty($relation['mandateSignedDate'])) {
+            // when the member turned on incasso (for members from before it was stored: when they signed up)
+            $fields['mandateSignedDate'] = ($user->incasso_signed_at ?? $user->created_at)?->format('Y-m-d');
+        }
+        return array_filter($fields, fn ($value) => $value !== null);
     }
 
     private function changes(array $owned, array $relation): array

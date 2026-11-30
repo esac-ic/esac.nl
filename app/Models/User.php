@@ -82,6 +82,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'birthDay' => 'date',
+        'incasso_signed_at' => 'date',
     ];
 
     public function roles(): BelongsToMany
@@ -271,7 +272,13 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-       static::created(fn (User $user) => MemberDetailsChanged::dispatch($user));
+        // the date the member signed the direct debit mandate (by turning on incasso), e-Boekhouden needs it
+        static::saving(function (User $user) {
+            if (!$user->exists || (bool) $user->incasso !== (bool) $user->getOriginal('incasso')) {
+                $user->incasso_signed_at = $user->incasso ? now() : null;
+            }
+        });
+        static::created(fn (User $user) => MemberDetailsChanged::dispatch($user));
         static::updated(function (User $user) {
             if ($user->wasChanged(self::EBOEKHOUDEN_FIELDS)) {
                 MemberDetailsChanged::dispatch($user);
