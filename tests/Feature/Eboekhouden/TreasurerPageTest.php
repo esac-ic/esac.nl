@@ -103,6 +103,8 @@ class TreasurerPageTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('eboekhouden.index'))
             ->assertOk()
+            ->assertSee('Not in e-Boekhouden or sync failed (2)') // Unsynced, and the admin of this test
+            ->assertSee('Normally empty')
             ->assertSee('Left, still active in e-Boekhouden (1)')
             ->assertSee('Leaver')
             ->assertSee('Unsynced');
@@ -132,6 +134,21 @@ class TreasurerPageTest extends TestCase
             ->assertOk()
             ->assertDontSee('API token')
             ->assertDontSee('refused the connection');
+    }
+
+    public function test_the_failed_syncs_list_says_when_all_is_well()
+    {
+        $synced = User::withoutEvents(fn () => User::factory()->member()->create(['eboekhouden_id' => 42]));
+
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))
+            ->assertOk()
+            ->assertSee('Not in e-Boekhouden or sync failed (1)') // the admin of this test has no relation
+            ->assertSee($this->admin->getName());
+
+        User::withoutEvents(fn () => $this->admin->forceFill(['eboekhouden_id' => 43])->save());
+        $this->actingAs($this->admin->fresh())->get(route('eboekhouden.index'))
+            ->assertSee('Not in e-Boekhouden or sync failed (0)')
+            ->assertSee('Empty, as it should be: all 2 active members are in e-Boekhouden.');
     }
 
     public function test_only_administrators_can_open_the_page()

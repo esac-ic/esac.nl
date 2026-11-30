@@ -30,9 +30,14 @@
         a deactivated relation can be made active again.
     </p>
 
-    <h2 class="h4 mt-4">Active members not synced ({{ $notSynced->count() }}, {{ $syncedCount }} synced)</h2>
+    <h2 class="h4 mt-4">Not in e-Boekhouden or sync failed ({{ $notSynced->count() }})</h2>
+    <p class="small text-muted">
+        Normally empty: new members get their relation in e-Boekhouden by themselves when they are approved, and
+        changes are synced straight away. A member only shows up here when that failed, for example because
+        e-Boekhouden couldn't be reached. Sync retries it.
+    </p>
     @if($notSynced->isEmpty())
-        <p class="text-muted">All active members are synced.</p>
+        <p class="text-muted">Empty, as it should be: all {{ $syncedCount }} active members are in e-Boekhouden.</p>
     @else
         <table class="table table-sm table-striped">
             <thead><tr><th>Name</th><th>Email</th><th>Problem</th><th></th></tr></thead>
