@@ -46,6 +46,11 @@ class EboekhoudenFacade
         'country2', 'website', 'iban', 'bic',
     ];
 
+    private const OTHER_PERSONAL_FIELDS = [
+        'gender', 'freeText1', 'freeText2', 'freeText3', 'freeText4', 'freeText5', 'freeText6', 'freeText7', 'freeText8',
+        'freeText9', 'freeText10', 'mandateId', 'vatNumber', 'companyRegistrationNumber',
+    ];
+
     /** Only the update line "[esac.nl] Updated by the website on <Y-m-d H:i>" is replaced, one-time events (created, contact details removed, anonymised) add their own line */
     private const UPDATED_LINE = '/^\[esac\.nl\] Updated by the website[^\n]*$/m';
 
@@ -372,8 +377,10 @@ class EboekhoudenFacade
     public function anonymise(User $user): void
     {
         $relation = $this->oldMemberRelation($user);
+        // of the note only the website's history stays: the treasurer's text can be about the member
+        $relation['note'] = implode("\n", preg_grep('/^\[esac\.nl\] /', preg_split('/\R/', $relation['note'] ?? '')));
         $this->writeRelation($relation, ['name' => "Former member {$relation['code']}"]
-            + array_fill_keys([...self::CONTACT_FIELDS, ...self::ADMINISTRATION_FIELDS], null)
+            + array_fill_keys([...self::CONTACT_FIELDS, ...self::ADMINISTRATION_FIELDS, ...self::OTHER_PERSONAL_FIELDS], null)
             + ['mandate' => false, 'mandateSignedDate' => null], 'anonymised');
         $user->forceFill([
             'eboekhouden_contact_removed_at' => $user->eboekhouden_contact_removed_at ?? now(),

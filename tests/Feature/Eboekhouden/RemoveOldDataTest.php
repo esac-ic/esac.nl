@@ -169,6 +169,26 @@ class RemoveOldDataTest extends TestCase
         $this->assertNotNull($notYet->fresh()->eboekhouden_contact_removed_at);
     }
 
+    public function test_anonymising_also_removes_what_the_treasurer_added()
+    {
+        $user = $this->formerMember('2010-06-01');
+        $this->relations[$user->eboekhouden_id] += [
+            'gender' => 'm', 'freeText1' => 'student nr 1234567', 'freeText10' => 'Piet', 'mandateId' => 'ESAC-0042',
+            'vatNumber' => 'NL000099998B57', 'companyRegistrationNumber' => '12345678',
+        ];
+
+        $this->artisan('eboekhouden:remove-old-data', ['--apply' => true])->expectsOutputToContain('1 anonymise');
+
+        $relation = $this->relationOf($user);
+        foreach (['gender', 'freeText1', 'freeText10', 'mandateId', 'vatNumber', 'companyRegistrationNumber'] as $field) {
+            $this->assertArrayNotHasKey($field, $relation, "$field was not removed");
+        }
+        // the treasurer's text ("Paid in cash 2016") goes, the website's history stays
+        preg_match_all('/^(.*)$/m', $relation['note'], $lines);
+        $this->assertSame(['Created', 'Updated', 'Anonymised'], array_map(
+            fn ($line) => preg_replace('/^\[esac\.nl\] (.*) by the website.*$/', '$1', $line), $lines[1]));
+    }
+
     public function test_a_later_invoice_postpones_anonymising()
     {
         $user = $this->formerMember('2017-06-01');
