@@ -18,14 +18,14 @@ class UserRepository implements IRepository
 
     public function create(array $data): User
     {
-        
+
         $user = $this->createUserFromDataArray($data);
-        
+
         $user->save();
 
         return $user;
     }
-    
+
     /**
      * Update a user.
      *
@@ -37,23 +37,23 @@ class UserRepository implements IRepository
     public function update(mixed $id, array $data): ?User
     {
         $user = $this->find($id);
-        
+
         if ($user != null) {
             $birthDay = new \DateTime($data['birthDay']);
             $data['birthDay'] = Carbon::createFromFormat('d-m-Y H:i', $birthDay->format('d-m-Y') . ' ' . $birthDay->format('H:i'));
-            $data['incasso'] = array_key_exists("incasso", $data);
+            $data['incasso'] = (int) array_key_exists("incasso", $data);
             $data['password'] = ($data['password'] != "") ? bcrypt($data['password']) : $user->password;
-            
+
             $oldKindOfMember = $user->kind_of_member;
-            
+
             $user->update($data); //update before firing the events so mailman can't desync if kind_of_member and email are updated in the same request
-            
+
             //fire a MemberKindChanged event when the kind_of_member field is updated
             if ($data['kind_of_member'] != $oldKindOfMember) {
                 MemberKindChanged::dispatch($user, $oldKindOfMember, $data['kind_of_member']);
             }
         }
-        
+
         return $user;
     }
 
@@ -123,7 +123,7 @@ class UserRepository implements IRepository
         $user = $this->find($userid);
         return $user->certificates;
     }
-    
+
     /**
      * Creates a new pending user.
      * Dispatches a PendingUserCreated event
@@ -135,19 +135,19 @@ class UserRepository implements IRepository
     public function createPendingUser(array $data): User
     {
         $user = $this->createUserFromDataArray($data);
-        
+
         //pending user specific
         $user->pending_user = Carbon::now();
         $user->kind_of_member = "member";
         $user->lid_af = null;
 
         $user->save();
-        
+
         PendingUserCreated::dispatch($user);
 
         return $user;
     }
-    
+
     /**
      * Helper method to create a user object from a data array.
      *
@@ -162,8 +162,8 @@ class UserRepository implements IRepository
         $birthDay = new \DateTime($data['birthDay']);
         $user->birthDay = Carbon::createFromFormat('d-m-Y H:i', $birthDay->format('d-m-Y') . ' ' . $birthDay->format('H:i'));
         $user->incasso = array_key_exists("incasso", $data);
-        
+
         return $user;
     }
-    
+
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\User;
 
 use App\CustomClasses\Eboekhouden\EboekhoudenFacade;
 use App\Models\User;
+use App\Models\UserEventLogEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -53,6 +54,43 @@ class MemberDetailsSyncTest extends TestCase
             'emergencyzipcode', 'emergencycountry', 'kind_of_member',
         ]), ['birthDay' => '1990-01-01', 'IBAN' => 'nl91 abna 0417 1643 00', 'incasso' => 'on', 'password' => '']))
             ->assertSessionHasNoErrors();
+    }
+
+    private function editForm(User $user, array $changes): array
+    {
+        return array_merge($user->only([
+            'email', 'firstname', 'preposition', 'lastname', 'street', 'houseNumber', 'city', 'zipcode', 'country',
+            'phonenumber', 'emergencyNumber', 'emergencyHouseNumber', 'emergencystreet', 'emergencycity',
+            'emergencyzipcode', 'emergencycountry', 'kind_of_member', 'IBAN',
+        ]), ['birthDay' => '1990-01-01', 'password' => ''], $changes);
+    }
+
+    public function test_saving_the_form_without_changing_a_synced_detail_does_not_sync_or_log()
+    {
+        $admin = $this->member();
+        $admin->roles()->attach(Config::get('constants.Administrator'));
+        $user = User::find($this->member(['incasso' => true])->id);
+        $this->mock(EboekhoudenFacade::class, fn (MockInterface $mock) => $mock->shouldNotReceive('syncSafely'));
+
+        $this->actingAs($admin)->patch("/users/{$user->id}", $this->editForm($user, ['emergencyNumber' => '112', 'incasso' => 'on']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('112', $user->fresh()->emergencyNumber);
+        $this->assertSame(0, UserEventLogEntry::where('event_type', 'MemberDetailsChanged')->count());
+    }
+
+    public function test_turning_off_incasso_in_the_form_syncs_and_logs()
+    {
+        $admin = $this->member();
+        $admin->roles()->attach(Config::get('constants.Administrator'));
+        $user = User::find($this->member(['incasso' => true])->id);
+        $this->mock(EboekhoudenFacade::class, fn (MockInterface $mock) => $mock->shouldReceive('syncSafely')->once());
+
+        $this->actingAs($admin)->patch("/users/{$user->id}", $this->editForm($user, []))->assertSessionHasNoErrors();
+
+        $this->assertSame(0, $user->fresh()->incasso);
+        $this->assertStringContainsString('incasso turned off',
+            UserEventLogEntry::where('event_type', 'MemberDetailsChanged')->sole()->event_details);
     }
 
     public function test_a_member_added_by_an_admin_is_synced()
