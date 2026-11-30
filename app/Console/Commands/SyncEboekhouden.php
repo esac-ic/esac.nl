@@ -32,26 +32,32 @@ class SyncEboekhouden extends Command
             ->get();
 
         $counts = [];
-        $reactivated = 0;
+        $alsoReactivated = 0;
         foreach ($users as $user) {
             $result = $eboekhouden->syncAndRecord($user, !$apply);
             $action = $result->action ?? 'error';
+
+            if ($action === 'unchanged' && $result->reactivated) {
+                $action = 'reactivate';
+            }
             $counts[$action] = ($counts[$action] ?? 0) + 1;
-            $reactivated += $result->reactivated ? 1 : 0;
-            if ($action !== 'unchanged' || $result->reactivated) {
+
+            $withChange = $result->reactivated && $action !== 'reactivate';
+            $alsoReactivated += $withChange ? 1 : 0;
+            if ($action !== 'unchanged') {
                 // for a link: the existing relation whose name, address and IBAN will be overwritten, check it's the same person
                 $relation = $result->relation;
                 $match = $action === 'link' && $relation
                     ? sprintf(' -> relation %s "%s" <%s> (id %s)', $relation['code'] ?? '?', $relation['name'] ?? '', $relation['emailAddress'] ?? '', $relation['id'] ?? '?')
                     : '';
-                $again = $result->reactivated ? ($apply ? ', made active again' : ', would be made active again') : '';
-                $this->line(sprintf('%-9s %5d  %s <%s>%s%s%s', $action, $user->id, $user->getName(), $user->email, $match, $again, $result->error ? ": {$result->error}" : ''));
+                $again = $withChange ? ($apply ? ', made active again' : ', would be made active again') : '';
+                $this->line(sprintf('%-10s %5d  %s <%s>%s%s%s', $action, $user->id, $user->getName(), $user->email, $match, $again, $result->error ? ": {$result->error}" : ''));
             }
         }
 
         $this->info(($apply ? 'Synced ' : 'Would sync ') . $users->count() . ' active members: '
             . collect($counts)->map(fn ($count, $result) => "$count $result")->implode(', ')
-            . ($reactivated ? " ($reactivated relation" . ($reactivated > 1 ? 's' : '') . ($apply ? ' made' : ' would be made') . ' active again)' : ''));
+            . ($alsoReactivated ? " ($alsoReactivated " . ($apply ? 'also made' : 'would also be made') . ' active again)' : ''));
         if (!$apply) {
             $this->warn('Nothing was changed. Check the list above (create = a new relation, link = an existing relation found by code or email), then run again with --apply.');
         }
