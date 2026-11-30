@@ -110,8 +110,7 @@ class EboekhoudenFacade
                 try {
                     $this->reactivate($user);
                 } catch (Throwable $e) {
-                    throw new RuntimeException('Reactivating the relation failed: '
-                        . ($e instanceof RequestException ? $e->response->body() : $e->getMessage()), previous: $e);
+                    throw new RuntimeException('Reactivating the relation failed: ' . self::errorMessage($e), previous: $e);
                 }
             }
 
@@ -126,13 +125,22 @@ class EboekhoudenFacade
             }
             return $reactivate ? $result->withReactivated() : $result;
         } catch (Throwable $e) {
-            $message = $e instanceof RequestException ? $e->response->body() : $e->getMessage();
+            $message = self::errorMessage($e);
             if (!$dryRun) {
                 Log::error("e-Boekhouden sync of user {$user->id} failed: $message");
                 $user->forceFill(['eboekhouden_sync_error' => mb_substr($message, 0, 1000)])->saveQuietly();
             }
             return SyncResult::failed($message);
         }
+    }
+
+    private static function errorMessage(Throwable $e): string
+    {
+        if (!$e instanceof RequestException) {
+            return $e->getMessage();
+        }
+        $body = trim($e->response->body());
+        return $body !== '' ? $body : "e-Boekhouden answered HTTP {$e->response->status()} without a message";
     }
 
     // Allows dryrun: the result is what would have happened, with the relation that was found (for a link)

@@ -289,6 +289,19 @@ class RelationSyncTest extends TestCase
         $this->assertNull($user->fresh()->eboekhouden_id);
     }
 
+    public function test_an_error_without_a_body_still_says_what_went_wrong()
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(fn (Request $request) => str_ends_with(parse_url($request->url(), PHP_URL_PATH), '/v1/session')
+            ? Http::response(['token' => 'session-token', 'expiresIn' => 3600])
+            : Http::response('', 502));
+        $user = $this->member();
+
+        $this->assertFalse($this->facade()->syncSafely($user));
+
+        $this->assertStringContainsString('HTTP 502', $user->fresh()->eboekhouden_sync_error);
+    }
+
     public function test_rate_limits_are_retried()
     {
         $this->fakeApi(['POST /v1/relation' => [429]]);
