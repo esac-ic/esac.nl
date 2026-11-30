@@ -105,7 +105,7 @@ class RelationSyncTest extends TestCase
     {
         $user = $this->member();
 
-        $this->assertSame('create', $this->facade()->syncRelation($user));
+        $this->assertSame('create', $this->facade()->syncRelation($user)->action);
 
         [$post] = $this->sent('POST', '/v1/relation');
         $this->assertSame("lid_{$user->id}", $post['code']);
@@ -121,7 +121,7 @@ class RelationSyncTest extends TestCase
         $this->relation(['code' => "lid_{$user->id}0", 'emailAddress' => 'someone@else.org']);
         $exact = $this->relation(['code' => "lid_{$user->id}", 'emailAddress' => 'old@address.org']);
 
-        $this->assertSame('link', $this->facade()->syncRelation($user));
+        $this->assertSame('link', $this->facade()->syncRelation($user)->action);
 
         $this->assertSame($exact['id'], $user->fresh()->eboekhouden_id);
         $this->assertSame([], $this->sent('POST', '/v1/relation'));
@@ -132,8 +132,10 @@ class RelationSyncTest extends TestCase
         $user = $this->member();
         $existing = $this->relation(['code' => 'DEB0012', 'emailAddress' => 'Piet@Example.org']);
 
-        $this->assertSame('link', $this->facade()->syncRelation($user));
+        $result = $this->facade()->syncRelation($user);
 
+        $this->assertSame('link', $result->action);
+        $this->assertSame('DEB0012', $result->relation['code']); // the relation that was found, shown by a dry run
         $this->assertSame($existing['id'], $user->fresh()->eboekhouden_id);
         $this->assertSame([], $this->sent('POST', '/v1/relation'));
         // the website's fields are updated, the treasurer's are kept
@@ -181,12 +183,12 @@ class RelationSyncTest extends TestCase
         $this->facade()->syncRelation($user);
         $user = $user->fresh();
 
-        $this->assertSame('unchanged', $this->facade()->syncRelation($user));
+        $this->assertSame('unchanged', $this->facade()->syncRelation($user)->action);
         $this->assertSame([], $this->sent('PATCH', '/v1/relation'));
 
         foreach (['NL91ABNA0417164300', 'NL02ABNA0123456789', 'NL91ABNA0417164300'] as $iban) {
             User::withoutEvents(fn () => $user->update(['IBAN' => $iban]));
-            $this->assertSame('update', $this->facade()->syncRelation($user));
+            $this->assertSame('update', $this->facade()->syncRelation($user)->action);
         }
         $note = $this->relations[$user->eboekhouden_id]['note'];
         $this->assertSame(1, substr_count($note, '[esac.nl]'));
@@ -217,7 +219,7 @@ class RelationSyncTest extends TestCase
     {
         $user = $this->member();
 
-        $this->assertSame('create', $this->facade()->syncRelation($user, dryRun: true));
+        $this->assertSame('create', $this->facade()->syncRelation($user, dryRun: true)->action);
 
         $this->assertSame([], $this->sent('POST', '/v1/relation'));
         $this->assertNull($user->fresh()->eboekhouden_id);

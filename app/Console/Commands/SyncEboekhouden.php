@@ -33,15 +33,16 @@ class SyncEboekhouden extends Command
 
         $counts = [];
         foreach ($users as $user) {
-            [$action, $error, $relation] = $eboekhouden->syncAndRecord($user, !$apply) + [2 => null];
-            $result = $action ?? 'error';
-            $counts[$result] = ($counts[$result] ?? 0) + 1;
-            if ($result !== 'unchanged') {
+            $result = $eboekhouden->syncAndRecord($user, !$apply);
+            $action = $result->action ?? 'error';
+            $counts[$action] = ($counts[$action] ?? 0) + 1;
+            if ($action !== 'unchanged') {
                 // for a link: the existing relation whose name, address and IBAN will be overwritten, check it's the same person
-                $match = $result === 'link' && $relation
+                $relation = $result->relation;
+                $match = $action === 'link' && $relation
                     ? sprintf(' -> relation %s "%s" <%s> (id %s)', $relation['code'] ?? '?', $relation['name'] ?? '', $relation['emailAddress'] ?? '', $relation['id'] ?? '?')
                     : '';
-                $this->line(sprintf('%-9s %5d  %s <%s>%s%s', $result, $user->id, $user->getName(), $user->email, $match, $error ? ": $error" : ''));
+                $this->line(sprintf('%-9s %5d  %s <%s>%s%s', $action, $user->id, $user->getName(), $user->email, $match, $result->error ? ": {$result->error}" : ''));
             }
         }
 

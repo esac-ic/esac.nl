@@ -26,9 +26,6 @@ class EboekhoudenFacade
     /** A note when it was changes last (only saves the last change, so it doesnt keep growing) "[esac.nl] <What> by the website on <Y-m-d H:i>" */
     private const NOTE_LINE = '/^\[esac\.nl\][^\n]*$/m';
 
-    /** The relation the last syncRelation() found in e-Boekhouden (null when it would create one). */
-    private ?array $matchedRelation = null;
-
     public function __construct(private readonly Eboekhouden $api)
     {
     }
@@ -60,45 +57,44 @@ class EboekhoudenFacade
             return true;
         }
 
-        return $this->syncAndRecord($user)[1] === null;
+        return $this->syncAndRecord($user)->succeeded();
     }
 
-    public function syncAndRecord(User $user, bool $dryRun = false): array
+    /** Syncs without throwing: a failure is in the result, and (unless it's a dry run) recorded on the user. */
+    public function syncAndRecord(User $user, bool $dryRun = false): SyncResult
     {
-        $this->matchedRelation = null;
         try {
-            $action = $this->syncRelation($user, $dryRun);
+            $result = $this->syncRelation($user, $dryRun);
             if (!$dryRun) {
                 $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
             }
-            return [$action, null, $this->matchedRelation];
+            return $result;
         } catch (Throwable $e) {
             $message = $e instanceof RequestException ? $e->response->body() : $e->getMessage();
             if (!$dryRun) {
                 Log::error("e-Boekhouden sync of user {$user->id} failed: $message");
                 $user->forceFill(['eboekhouden_sync_error' => mb_substr($message, 0, 1000)])->saveQuietly();
             }
-            return [null, $message, $this->matchedRelation];
+            return SyncResult::failed($message);
         }
     }
 
-    // Allows dryrun and can return a string what would have hapend
-    public function syncRelation(User $user, bool $dryRun = false): string
+    // Allows dryrun: the result is what would have happened, with the relation that was found (for a link)
+    public function syncRelation(User $user, bool $dryRun = false): SyncResult
     {
         $relation = $user->eboekhouden_id
             ? $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all()
             : $this->findExistingRelation($user);
-        $this->matchedRelation = $relation;
 
         if ($relation === null) {
             $data = $this->ownedFields($user) + $this->newRelationFields($user);
             $this->assertLengths($data);
             if ($dryRun) {
-                return 'create';
+                return new SyncResult('create');
             }
             $created = $this->api->post('/v1/relation', $data);
             $this->link($user, $created['id']);
-            return 'create';
+            return new SyncResult('create');
         }
 
         $linking = !$user->eboekhouden_id;
@@ -111,8 +107,9 @@ class EboekhoudenFacade
             }
         }
         $changes = $this->changes($this->ownedFields($user), $relation);
+        $result = new SyncResult($linking ? 'link' : ($changes ? 'update' : 'unchanged'), $relation);
         if ($dryRun) {
-            return $linking ? 'link' : ($changes ? 'update' : 'unchanged');
+            return $result;
         }
         if ($linking) {
             $this->link($user, $relation['id']);
@@ -121,7 +118,7 @@ class EboekhoudenFacade
             $this->writeRelation($relation, $changes);
         }
 
-        return $linking ? 'link' : ($changes ? 'update' : 'unchanged');
+        return $result;
     }
 
     private function findExistingRelation(User $user): ?array
