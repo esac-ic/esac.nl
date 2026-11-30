@@ -58,7 +58,7 @@
             </tbody>
         </table>
         <p class="small text-muted">
-            For many members at once, ask the IC to run the command to sync everyone {{---php artisan eboekhouden:sync---}}
+            For many members at once, ask the IC to run the command to sync everyone: <code>php artisan eboekhouden:sync</code>
         </p>
     @endif
 
