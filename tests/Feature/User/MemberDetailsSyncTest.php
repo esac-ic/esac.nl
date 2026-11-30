@@ -34,7 +34,7 @@ class MemberDetailsSyncTest extends TestCase
     /** @dataProvider syncedChanges */
     public function test_a_change_of_a_synced_detail_syncs_the_member(string $field, $value)
     {
-        $user = $this->member(['incasso' => true]);
+        $user = $this->member(['incasso' => true, 'eboekhouden_id' => 42]);
         $this->mock(EboekhoudenFacade::class, fn (MockInterface $mock) => $mock->shouldReceive('syncSafely')->once());
 
         $user->update([$field => $value]);
@@ -44,7 +44,7 @@ class MemberDetailsSyncTest extends TestCase
     {
         $admin = $this->member();
         $admin->roles()->attach(Config::get('constants.Administrator'));
-        $user = $this->member();
+        $user = $this->member(['eboekhouden_id' => 42]);
         $this->mock(EboekhoudenFacade::class, fn (MockInterface $mock) => $mock->shouldReceive('syncSafely')
             ->once()->withArgs(fn (User $synced) => $synced->is($user) && $synced->IBAN === 'NL91ABNA0417164300'));
 
@@ -83,7 +83,7 @@ class MemberDetailsSyncTest extends TestCase
     {
         $admin = $this->member();
         $admin->roles()->attach(Config::get('constants.Administrator'));
-        $user = User::find($this->member(['incasso' => true])->id);
+        $user = User::find($this->member(['incasso' => true, 'eboekhouden_id' => 42])->id);
         $this->mock(EboekhoudenFacade::class, fn (MockInterface $mock) => $mock->shouldReceive('syncSafely')->once());
 
         $this->actingAs($admin)->patch("/users/{$user->id}", $this->editForm($user, []))->assertSessionHasNoErrors();
@@ -100,6 +100,20 @@ class MemberDetailsSyncTest extends TestCase
         User::factory()->member()->create();
     }
 
+    public function test_a_change_does_not_create_or_link_a_relation_for_an_unlinked_member()
+    {
+        Config::set('eboekhouden.api_token', 'test-token');
+        Http::fake();
+        $user = $this->member();
+
+        $user->update(['IBAN' => 'NL91ABNA0417164300']);
+
+        Http::assertNothingSent();
+        $this->assertNull($user->fresh()->eboekhouden_id);
+        $this->assertSame("Details of {$user->getName()} changed: IBAN",
+            UserEventLogEntry::where('event_type', 'MemberDetailsChanged')->sole()->event_details);
+    }
+
     public function test_other_changes_do_not_sync()
     {
         $user = $this->member();
@@ -112,7 +126,7 @@ class MemberDetailsSyncTest extends TestCase
     {
         Config::set('eboekhouden.api_token', 'test-token');
         Http::fake(['*' => Http::response(['message' => 'down'], 503)]);
-        $user = $this->member();
+        $user = $this->member(['eboekhouden_id' => 42]);
 
         $user->update(['IBAN' => 'NL91ABNA0417164300']);
 

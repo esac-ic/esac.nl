@@ -25,6 +25,11 @@ class SyncMemberToEboekhouden implements ShouldQueue
      */
     public function handle(MemberDetailsChanged $event): void
     {
+        // Dont sync unactive members
+        if ($event->changedFields && !$event->user->eboekhouden_id) {
+            return;
+        }
+
         // never throws: a failed sync is recorded on the user and shown on the treasurer's page,
         // it must not break saving the member
         $this->eboekhouden->syncSafely($event->user);
