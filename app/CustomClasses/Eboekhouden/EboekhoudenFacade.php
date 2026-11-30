@@ -4,6 +4,8 @@ namespace App\CustomClasses\Eboekhouden;
 
 use App\Models\User;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -22,6 +24,23 @@ class EboekhoudenFacade
     private const MAX_LENGTHS = [
         'name' => 100, 'address' => 150, 'postalCode' => 50, 'city' => 50, 'country' => 50,
         'phoneNumber' => 50, 'emailAddress' => 150, 'iban' => 50, 'note' => 40000,
+    ];
+
+    /** The bookkeeping (with the relations in it) must be kept this many years after the end of the booking year. */
+    public const RETENTION_YEARS = 7;
+
+    /**
+     * Contact details of a relation, removed with the member's data (privacy policy: two years after leaving).
+     * The website's own copy of these is removed then by remove:oldUsers.
+     */
+    private const CONTACT_FIELDS = [
+        'phoneNumber', 'mobilePhoneNumber', 'faxNumber', 'emailAddress', 'emailAddressInvoice', 'emailAddressReminder',
+    ];
+
+    /** The rest of the personal data, kept with the bookkeeping until the retention period has passed. */
+    private const ADMINISTRATION_FIELDS = [
+        'salutation', 'contact', 'address', 'postalCode', 'city', 'country', 'address2', 'postalCode2', 'city2',
+        'country2', 'website', 'iban', 'bic',
     ];
 
     /** A note when it was changes last (only saves the last change, so it doesnt keep growing) "[esac.nl] <What> by the website on <Y-m-d H:i>" */
@@ -209,13 +228,13 @@ class EboekhoudenFacade
     }
 
     /** Dont update what hasn't changed, plus add the note */
-    private function writeRelation(array $relation, array $changes): void
+    private function writeRelation(array $relation, array $changes, string $what = 'updated'): void
     {
         $data = array_filter(
             array_intersect_key($relation, array_flip(self::WRITABLE_FIELDS)),
             fn ($value) => $value !== null,
         );
-        $data = array_merge($data, $changes, ['note' => $this->withNoteLine($relation['note'] ?? '', 'updated')]);
+        $data = array_merge($data, $changes, ['note' => $this->withNoteLine($relation['note'] ?? '', $what)]);
         $this->assertLengths($data);
 
         $this->api->patch("/v1/relation/{$relation['id']}", $data);
@@ -242,6 +261,68 @@ class EboekhoudenFacade
         if ((bool) ($relation['inactive'] ?? false) !== $inactive) {
             $this->writeRelation($relation, ['inactive' => $inactive]);
         }
+    }
+
+    /**
+     * Removes the contact details after OLD_USER_SAVE_PERIODE (2 years default), keeping what the bookkeeping needs
+     * (name, address, IBAN) until the retention period has passed (default 7 years).
+     */
+    public function removeContactDetails(User $user): void
+    {
+        $relation = $this->oldMemberRelation($user);
+        // the mandate type can't be cleared (e-Boekhouden only accepts E or D), it says nothing about the member
+        $this->writeRelation($relation, array_fill_keys(self::CONTACT_FIELDS, null)
+            + ['mandate' => false, 'mandateSignedDate' => null], 'contact details removed');
+        $user->forceFill(['eboekhouden_contact_removed_at' => now()])->saveQuietly();
+    }
+
+    /**
+     * After RETENTION_YEARS (7) anonymize the data for privacy purposes.
+     */
+    public function anonymise(User $user): void
+    {
+        $relation = $this->oldMemberRelation($user);
+        $this->writeRelation($relation, ['name' => "Former member {$relation['code']}"]
+            + array_fill_keys([...self::CONTACT_FIELDS, ...self::ADMINISTRATION_FIELDS], null)
+            + ['mandate' => false, 'mandateSignedDate' => null], 'anonymised');
+        $user->forceFill([
+            'eboekhouden_contact_removed_at' => $user->eboekhouden_contact_removed_at ?? now(),
+            'eboekhouden_anonymised_at' => now(),
+        ])->saveQuietly();
+    }
+
+    /** @return int[] the ids of the relations with an outstanding (debtor) invoice */
+    public function relationsWithOutstandingInvoices(): array
+    {
+        return $this->allItems('/v1/mutation/invoice/outstanding', ['credDeb' => 'D'])
+            ->pluck('relationId')->map(fn ($id) => (int) $id)->unique()->values()->all();
+    }
+
+    public function lastInvoiceDate(int $relationId): ?Carbon
+    {
+        $last = $this->allItems('/v1/invoice', ['relationId' => $relationId])->max('date');
+        return $last ? Carbon::parse($last) : null;
+    }
+
+    private function allItems(string $path, array $query): Collection
+    {
+        $limit = 2000; // the maximum of the API
+        $items = collect();
+        for ($offset = 0; ; $offset += $limit) {
+            $page = $this->api->get($path . '?' . http_build_query($query + ['limit' => $limit, 'offset' => $offset]))->get('items', []);
+            $items = $items->concat($page);
+            if (count($page) < $limit) {
+                return $items;
+            }
+        }
+    }
+
+    private function oldMemberRelation(User $user): array
+    {
+        if (!$user->isOldMember() || !$user->eboekhouden_id) {
+            throw new RuntimeException("{$user->getName()} is not a former member with a relation in e-Boekhouden");
+        }
+        return $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all();
     }
 
     private function link(User $user, int $relationId): void
