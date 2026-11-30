@@ -117,7 +117,12 @@ class EboekhoudenFacade
 
             $result = $this->syncRelation($user, $dryRun);
             if (!$dryRun) {
-                $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
+                $user->forceFill([
+                    'eboekhouden_synced_at' => now(),
+                    'eboekhouden_sync_error' => null,
+                    'eboekhouden_contact_removed_at' => null,
+                    'eboekhouden_anonymised_at' => null,
+                ])->saveQuietly();
             }
             return $reactivate ? $result->withReactivated() : $result;
         } catch (Throwable $e) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Eboekhouden;
 
+use App\CustomClasses\MailList\MailListFacade;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -213,5 +214,29 @@ class RemoveOldDataTest extends TestCase
 
         $this->assertNull($broken->fresh()->eboekhouden_contact_removed_at);
         $this->assertNotNull($user->fresh()->eboekhouden_contact_removed_at);
+    }
+
+    public function test_a_member_who_returns_and_leaves_again_has_their_data_removed_again()
+    {
+        $user = $this->formerMember('2022-06-01');
+        $this->artisan('eboekhouden:remove-old-data', ['--apply' => true])->expectsOutputToContain('1 remove-contact');
+        $this->assertArrayNotHasKey('emailAddress', $this->relationOf($user));
+
+        // they come back: the sync puts their contact details in e-Boekhouden again
+        $this->mock(MailListFacade::class)->shouldIgnoreMissing(); // the mail lists are not part of this test
+        $this->actingAs(User::withoutEvents(fn () => User::factory()->member()->create()));
+        $user->fresh()->makeActiveMember();
+        $this->assertSame($user->email, $this->relationOf($user)['emailAddress']);
+        $this->assertNull($user->fresh()->eboekhouden_contact_removed_at);
+
+        // and leave again, more than two years ago
+        $user->fresh()->removeAsActiveMember();
+        $this->travelTo('2029-06-01 12:00');
+        $this->artisan('eboekhouden:remove-old-data', ['--apply' => true])
+            ->expectsOutputToContain('1 remove-contact')
+            ->assertSuccessful();
+
+        $this->assertArrayNotHasKey('emailAddress', $this->relationOf($user));
+        $this->assertArrayNotHasKey('phoneNumber', $this->relationOf($user));
     }
 }
