@@ -105,7 +105,8 @@ class EboekhoudenFacade
     {
         try {
             // If a member returned, first reactivate before running the sync
-            if (!$dryRun && $user->eboekhouden_deactivated_at !== null && $this->shouldSync($user)) {
+            $reactivate = $user->eboekhouden_deactivated_at !== null && $this->shouldSync($user);
+            if ($reactivate && !$dryRun) {
                 try {
                     $this->reactivate($user);
                 } catch (Throwable $e) {
@@ -118,7 +119,7 @@ class EboekhoudenFacade
             if (!$dryRun) {
                 $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
             }
-            return $result;
+            return $reactivate ? $result->withReactivated() : $result;
         } catch (Throwable $e) {
             $message = $e instanceof RequestException ? $e->response->body() : $e->getMessage();
             if (!$dryRun) {

@@ -205,6 +205,27 @@ class TreasurerPageTest extends TestCase
         $this->assertNull($user->fresh()->eboekhouden_deactivated_at);
     }
 
+    public function test_the_dry_run_of_the_sync_command_shows_the_reactivation()
+    {
+        $user = $this->leaver('A');
+        $this->relations[$user->eboekhouden_id]['inactive'] = true;
+        User::withoutEvents(fn () => $user->forceFill(['lid_af' => null, 'eboekhouden_deactivated_at' => now()->subDay()])->save());
+
+        $this->artisan('eboekhouden:sync')
+            ->expectsOutputToContain(', would be made active again')
+            ->expectsOutputToContain('(1 relation would be made active again)')
+            ->assertSuccessful();
+        $this->assertTrue($this->relations[$user->eboekhouden_id]['inactive']);
+        $this->assertNotNull($user->fresh()->eboekhouden_deactivated_at);
+
+        $this->artisan('eboekhouden:sync', ['--apply' => true])
+            ->expectsOutputToContain(', made active again')
+            ->expectsOutputToContain('(1 relation made active again)')
+            ->assertSuccessful();
+        $this->assertFalse($this->relations[$user->eboekhouden_id]['inactive']);
+        $this->assertNull($user->fresh()->eboekhouden_deactivated_at);
+    }
+
     public function test_retrying_after_a_failed_reactivation_reactivates()
     {
         // the member returned, but making their relation active again failed (e-Boekhouden was unavailable)
