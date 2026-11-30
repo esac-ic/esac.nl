@@ -129,8 +129,8 @@ class RelationSyncTest extends TestCase
 
     public function test_a_relation_entered_by_hand_is_found_by_email_and_linked_instead_of_duplicated()
     {
-        $user = $this->member();
-        $existing = $this->relation(['code' => 'DEB0012', 'emailAddress' => 'Piet@Example.org']);
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => null, 'lastname' => 'Jansen']);
+        $existing = $this->relation(['code' => 'DEB0012', 'name' => 'Jansen, Piet', 'emailAddress' => 'Piet@Example.org']);
 
         $result = $this->facade()->syncRelation($user);
 
@@ -146,6 +146,109 @@ class RelationSyncTest extends TestCase
         $this->assertSame('kept by the treasurer', $relation['freeText1']);
         $this->assertSame('2019-09-01', $relation['mandateSignedDate']);
         $this->assertStringStartsWith("Paid in cash 2024\n[esac.nl] Updated by the website", $relation['note']);
+    }
+
+    public static function sameNames(): array
+    {
+        return [
+            'full name' => ['Piet Jansen'],
+            'last name first' => ['Jansen, Piet'],
+            'with preposition and accents' => ['Piët van Jansen'],
+        ];
+    }
+
+    /** @dataProvider sameNames */
+    public function test_an_email_match_with_the_same_name_is_linked(string $name)
+    {
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => 'van', 'lastname' => 'Jansen']);
+        $existing = $this->relation(['code' => 'DEB0012', 'name' => $name, 'emailAddress' => 'piet@example.org']);
+
+        $this->assertSame('link', $this->facade()->syncRelation($user)->action);
+        $this->assertSame($existing['id'], $user->fresh()->eboekhouden_id);
+    }
+
+    public static function initialsWithASecondDetail(): array
+    {
+        return [
+            'the same IBAN' => [['iban' => 'NL02 ABNA 0123 4567 89']],
+            'the same postcode and house number' => [['postalCode' => '5612 AB', 'address' => 'Kerkstraat 3 a']],
+        ];
+    }
+
+    /** @dataProvider initialsWithASecondDetail */
+    public function test_an_email_match_with_only_an_initial_is_linked_when_a_second_detail_matches(array $fields)
+    {
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => null, 'lastname' => 'Jansen',
+            'zipcode' => '5612AB', 'street' => 'Kerkstraat', 'houseNumber' => '3a']);
+        $existing = $this->relation(['code' => 'DEB0012', 'name' => 'Jansen, P.', 'emailAddress' => 'piet@example.org',
+            'iban' => 'NL91ABNA0417164300', 'postalCode' => '1234 XY', 'address' => 'Dorpsstraat 1', ...$fields]);
+
+        $this->assertSame('link', $this->facade()->syncRelation($user)->action);
+        $this->assertSame($existing['id'], $user->fresh()->eboekhouden_id);
+    }
+
+    public static function initialsWithoutASecondDetail(): array
+    {
+        return [
+            'nothing else matches' => [[]],
+            'only the postcode' => [['postalCode' => '5612 AB']],
+            'another house number with the same digit' => [['postalCode' => '5612 AB', 'address' => 'Kerkstraat 30']],
+        ];
+    }
+
+    /** @dataProvider initialsWithoutASecondDetail */
+    public function test_an_email_match_with_only_an_initial_and_nothing_else_is_not_linked(array $fields)
+    {
+        // "M. Jansen" can be Maria, the parent of Mila who signed up with the family email address
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => null, 'lastname' => 'Jansen',
+            'zipcode' => '5612AB', 'street' => 'Kerkstraat', 'houseNumber' => '3']);
+        $other = $this->relation(['code' => 'DEB0012', 'name' => 'P. Jansen', 'emailAddress' => 'piet@example.org',
+            'iban' => 'NL91ABNA0417164300', 'postalCode' => '1234 XY', 'address' => 'Dorpsstraat 1', ...$fields]);
+
+        $this->assertFalse($this->facade()->syncSafely($user));
+
+        $this->assertNull($user->fresh()->eboekhouden_id);
+        $this->assertStringContainsString('only an initial without the same IBAN or address', $user->fresh()->eboekhouden_sync_error);
+        $this->assertSame('P. Jansen', $this->relations[$other['id']]['name']);
+        $this->assertSame([], $this->sent('PATCH', '/v1/relation'));
+    }
+
+    public static function otherNames(): array
+    {
+        return [
+            'a parent' => ['Jan Jansen', 'P'],
+            'the family' => ['Familie Jansen', 'P'],
+            'a business' => ['Klimhal Eindhoven B.V.', 'B'],
+        ];
+    }
+
+    /** @dataProvider otherNames */
+    public function test_an_email_match_with_another_name_is_not_linked_or_overwritten(string $name, string $type)
+    {
+        // e.g. a junior who signed up with the family email address: overwriting the parent's relation would put
+        // the junior's name, IBAN and mandate on it
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => null, 'lastname' => 'Jansen']);
+        $other = $this->relation(['code' => 'DEB0012', 'type' => $type, 'name' => $name, 'emailAddress' => 'piet@example.org']);
+
+        $this->assertFalse($this->facade()->syncSafely($user));
+
+        $this->assertNull($user->fresh()->eboekhouden_id);
+        $this->assertStringContainsString("set its code to lid_{$user->id}", $user->fresh()->eboekhouden_sync_error);
+        $this->assertSame($name, $this->relations[$other['id']]['name']);
+        $this->assertSame([], $this->sent('PATCH', '/v1/relation'));
+        $this->assertSame([], $this->sent('POST', '/v1/relation'));
+    }
+
+    public function test_after_the_treasurer_sets_the_code_the_relation_is_linked()
+    {
+        $user = $this->member(['firstname' => 'Piet', 'preposition' => null, 'lastname' => 'Jansen']);
+        $other = $this->relation(['code' => 'DEB0012', 'name' => 'P. de Vries', 'emailAddress' => 'piet@example.org']);
+        $this->assertFalse($this->facade()->syncSafely($user));
+
+        $this->relations[$other['id']]['code'] = "lid_{$user->id}";
+
+        $this->assertTrue($this->facade()->syncSafely($user));
+        $this->assertSame($other['id'], $user->fresh()->eboekhouden_id);
     }
 
     public function test_a_relation_linked_to_another_member_is_not_linked_again()
@@ -271,7 +374,7 @@ class RelationSyncTest extends TestCase
     {
         $user = $this->member();
         User::withoutEvents(fn () => $user->forceFill(['incasso_signed_at' => '2025-02-03'])->save());
-        $undated = $this->relation(['emailAddress' => 'piet@example.org', 'mandate' => true, 'mandateType' => '', 'mandateSignedDate' => '']);
+        $undated = $this->relation(['name' => $user->getName(), 'emailAddress' => 'piet@example.org', 'mandate' => true, 'mandateType' => '', 'mandateSignedDate' => '']);
 
         $this->facade()->syncRelation($user->fresh());
 

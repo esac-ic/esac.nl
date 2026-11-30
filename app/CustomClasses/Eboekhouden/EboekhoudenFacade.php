@@ -5,9 +5,11 @@ namespace App\CustomClasses\Eboekhouden;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -146,8 +148,8 @@ class EboekhoudenFacade
     // Allows dryrun: the result is what would have happened, with the relation that was found (for a link)
     public function syncRelation(User $user, bool $dryRun = false): SyncResult
     {
-        $relation = $user->eboekhouden_id
-            ? $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all()
+        [$relation, $foundBy] = $user->eboekhouden_id
+            ? [$this->api->get("/v1/relation/{$user->eboekhouden_id}")->all(), null]
             : $this->findExistingRelation($user);
 
         if ($relation === null) {
@@ -170,6 +172,16 @@ class EboekhoudenFacade
                     "The relation {$relation['code']} in e-Boekhouden (found by $foundBy) is already linked to {$other->getName()} (user {$other->id})"
                 );
             }
+            // linking overwrites the relation's name, address, IBAN and mandate: by email only when it is (most likely)
+            // the same person, not e.g. a parent's relation with the family email address or a business relation
+            if ($foundBy === 'email' && !self::samePerson($user, $relation)) {
+                throw new AmbiguousRelationException(sprintf(
+                    'The relation %s "%s" in e-Boekhouden has the email address %s, but it is not clearly this member '
+                    . '(another name, or only an initial without the same IBAN or address), so it was not linked. '
+                    . 'If it is this member, set its code to %s in e-Boekhouden and sync again; if not, create a relation for this member by hand with that code (it is found by code first).',
+                    $relation['code'] ?? '?', $relation['name'] ?? '', $user->email, self::relationCode($user),
+                ));
+            }
         }
         $changes = $this->changes($this->ownedFields($user), $relation) + $this->mandateFields($user, $relation);
         $result = new SyncResult($linking ? 'link' : ($changes ? 'update' : 'unchanged'), $relation);
@@ -186,17 +198,18 @@ class EboekhoudenFacade
         return $result;
     }
 
-    private function findExistingRelation(User $user): ?array
+    /** @return array{0: ?array, 1: ?string} the relation (null: none) and how it was found: code or email */
+    private function findExistingRelation(User $user): array
     {
         $code = self::relationCode($user);
         $byCode = collect($this->api->get('/v1/relation?' . http_build_query(['code' => $code]))->get('items', []))
             ->filter(fn ($relation) => ($relation['code'] ?? null) === $code);
         if ($byCode->isNotEmpty()) {
-            return $this->api->get("/v1/relation/{$byCode->first()['id']}")->all();
+            return [$this->api->get("/v1/relation/{$byCode->first()['id']}")->all(), 'code'];
         }
 
         if (!$user->email) {
-            return null;
+            return [null, null];
         }
         $byEmail = collect($this->api->get('/v1/relation?' . http_build_query(['email' => $user->email]))->get('items', []));
         if ($byEmail->count() > 1) {
@@ -206,7 +219,49 @@ class EboekhoudenFacade
             );
         }
 
-        return $byEmail->isNotEmpty() ? $this->api->get("/v1/relation/{$byEmail->first()['id']}")->all() : null;
+        return $byEmail->isNotEmpty()
+            ? [$this->api->get("/v1/relation/{$byEmail->first()['id']}")->all(), 'email']
+            : [null, null];
+    }
+
+    /**
+     * Whether a relation found by email address is this member, so it may be linked and overwritten.
+     *
+     * The name must have all words of the last name, written in any of the usual ways ("Piet Jansen", "Jansen, Piet").
+     * With the full first name that's enough. With only its initial ("Jansen, P.", "P.J. Jansen") it isn't: a parent
+     * with the family email address can have the same initial, so then the IBAN or the postcode and house number must
+     * match too.
+     */
+    public static function samePerson(User $user, array $relation): bool
+    {
+        $words = fn (?string $text) => array_values(array_filter(
+            preg_split('/[^a-z0-9]+/', strtolower(Str::ascii((string) $text))),
+            fn (string $word) => $word !== '',
+        ));
+        $name = $words($relation['name'] ?? '');
+        $last = $words($user->lastname);
+        $first = $words($user->firstname);
+        if (!$last || !$first || array_diff($last, $name)) {
+            return false;
+        }
+        if (in_array($first[0], $name, true)) {
+            return true;
+        }
+        if (!in_array($first[0][0], $name, true)) {
+            return false;
+        }
+
+        $iban = User::normalizeIban($user->IBAN);
+        $sameIban = $iban && $iban === User::normalizeIban($relation['iban'] ?? null);
+        $postcode = fn (?string $code) => strtoupper(preg_replace('/\s+/', '', (string) $code));
+        $houseNumber = strtolower(preg_replace('/\s+/', '', (string) $user->houseNumber));
+        $samePostcode = $postcode($user->zipcode) !== '' && $postcode($user->zipcode) === $postcode($relation['postalCode'] ?? null);
+        // the house number as a whole word of the address: "Kerkstraat 3" has 3, but not 30
+        $sameHouseNumber = $houseNumber !== '' && preg_match(
+            '/(^|\s)' . preg_quote($houseNumber, '/') . '($|\s)/',
+            strtolower(preg_replace('/(\d)\s+([a-z])\b/i', '$1$2', (string) ($relation['address'] ?? ''))),
+        );
+        return $sameIban || ($samePostcode && $sameHouseNumber);
     }
 
     /** name eboekhouden => user mapping */
@@ -362,8 +417,18 @@ class EboekhoudenFacade
 
     private function link(User $user, int $relationId): void
     {
-        // quietly: this runs while syncing a save of the user, it must not trigger another sync
-        $user->forceFill(['eboekhouden_id' => $relationId])->saveQuietly();
+        try {
+            // quietly: this runs while syncing a save of the user, it must not trigger another sync
+            $user->forceFill(['eboekhouden_id' => $relationId])->saveQuietly();
+        } catch (UniqueConstraintViolationException) {
+            // another sync linked it to someone else between the check in syncRelation and now
+            $user->eboekhouden_id = $user->getOriginal('eboekhouden_id');
+            $other = User::withTrashed()->where('eboekhouden_id', $relationId)->whereKeyNot($user->id)->first();
+            throw new AmbiguousRelationException(sprintf(
+                'The relation (id %d) in e-Boekhouden was linked to %s at the same moment, so it was not linked to this member',
+                $relationId, $other ? "{$other->getName()} (user {$other->id})" : 'another member',
+            ));
+        }
     }
 
     private function noteLine(string $what): string
