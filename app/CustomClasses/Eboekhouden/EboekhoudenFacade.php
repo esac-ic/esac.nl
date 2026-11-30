@@ -26,6 +26,9 @@ class EboekhoudenFacade
     /** A note when it was changes last (only saves the last change, so it doesnt keep growing) "[esac.nl] <What> by the website on <Y-m-d H:i>" */
     private const NOTE_LINE = '/^\[esac\.nl\][^\n]*$/m';
 
+    /** The relation the last syncRelation() found in e-Boekhouden (null when it would create one). */
+    private ?array $matchedRelation = null;
+
     public function __construct(private readonly Eboekhouden $api)
     {
     }
@@ -57,15 +60,25 @@ class EboekhoudenFacade
             return true;
         }
 
+        return $this->syncAndRecord($user)[1] === null;
+    }
+
+    public function syncAndRecord(User $user, bool $dryRun = false): array
+    {
+        $this->matchedRelation = null;
         try {
-            $this->syncRelation($user);
-            $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
-            return true;
+            $action = $this->syncRelation($user, $dryRun);
+            if (!$dryRun) {
+                $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
+            }
+            return [$action, null, $this->matchedRelation];
         } catch (Throwable $e) {
             $message = $e instanceof RequestException ? $e->response->body() : $e->getMessage();
-            Log::error("e-Boekhouden sync of user {$user->id} failed: $message");
-            $user->forceFill(['eboekhouden_sync_error' => mb_substr($message, 0, 1000)])->saveQuietly();
-            return false;
+            if (!$dryRun) {
+                Log::error("e-Boekhouden sync of user {$user->id} failed: $message");
+                $user->forceFill(['eboekhouden_sync_error' => mb_substr($message, 0, 1000)])->saveQuietly();
+            }
+            return [null, $message, $this->matchedRelation];
         }
     }
 
@@ -75,6 +88,7 @@ class EboekhoudenFacade
         $relation = $user->eboekhouden_id
             ? $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all()
             : $this->findExistingRelation($user);
+        $this->matchedRelation = $relation;
 
         if ($relation === null) {
             $data = $this->ownedFields($user) + $this->newRelationFields($user);

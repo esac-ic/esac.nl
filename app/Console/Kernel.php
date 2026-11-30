@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('remove:oldUsers')->weekly();
         $schedule->command('remove:oldApplications')->weekly();
         $schedule->command('auth:clear-resets')->weekly();
-        $schedule->command('eboekhouden:sync')->daily();
+        // Dont create links, isnt run in production yet
+        $schedule->command('eboekhouden:sync --apply --only-linked')->daily();
     }
 
     /**
