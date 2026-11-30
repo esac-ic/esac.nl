@@ -5,6 +5,7 @@ namespace App\CustomClasses\Eboekhouden;
 use App\Models\User;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 class EboekhoudenFacade
@@ -64,6 +65,16 @@ class EboekhoudenFacade
     public function syncAndRecord(User $user, bool $dryRun = false): SyncResult
     {
         try {
+            // If a member returned, first reactivate before running the sync
+            if (!$dryRun && $user->eboekhouden_deactivated_at !== null && $this->shouldSync($user)) {
+                try {
+                    $this->reactivate($user);
+                } catch (Throwable $e) {
+                    throw new RuntimeException('Reactivating the relation failed: '
+                        . ($e instanceof RequestException ? $e->response->body() : $e->getMessage()), previous: $e);
+                }
+            }
+
             $result = $this->syncRelation($user, $dryRun);
             if (!$dryRun) {
                 $user->forceFill(['eboekhouden_synced_at' => now(), 'eboekhouden_sync_error' => null])->saveQuietly();
@@ -194,6 +205,29 @@ class EboekhoudenFacade
         $this->assertLengths($data);
 
         $this->api->patch("/v1/relation/{$relation['id']}", $data);
+    }
+
+    public function deactivate(User $user): void
+    {
+        $this->setInactive($user, true);
+        $user->forceFill(['eboekhouden_deactivated_at' => now()])->saveQuietly();
+    }
+
+    public function reactivate(User $user): void
+    {
+        $this->setInactive($user, false);
+        $user->forceFill(['eboekhouden_deactivated_at' => null])->saveQuietly();
+    }
+
+    private function setInactive(User $user, bool $inactive): void
+    {
+        if (!$user->eboekhouden_id) {
+            throw new RuntimeException("{$user->getName()} is not linked to a relation in e-Boekhouden");
+        }
+        $relation = $this->api->get("/v1/relation/{$user->eboekhouden_id}")->all();
+        if ((bool) ($relation['inactive'] ?? false) !== $inactive) {
+            $this->writeRelation($relation, ['inactive' => $inactive]);
+        }
     }
 
     private function link(User $user, int $relationId): void

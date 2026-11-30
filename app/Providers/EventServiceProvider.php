@@ -37,6 +37,7 @@ class EventServiceProvider extends ServiceProvider
 
     protected $subscribe = [
         \App\Listeners\UpdateMemberTypeMaillists::class,
+        \App\Listeners\SyncMembershipToEboekhouden::class,
     ];
 
     /**
