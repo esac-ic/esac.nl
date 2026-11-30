@@ -64,7 +64,7 @@ class PendingUserController extends Controller
     private function validateInput(Request $request)
     {
         // validate the IBAN as it will be stored: without spaces and in capitals
-        if ($request->filled('IBAN')) {
+        if ($request->filled('IBAN') && is_string($request->input('IBAN'))) {
             $request->merge(['IBAN' => User::normalizeIban($request->input('IBAN'))]);
         }
 

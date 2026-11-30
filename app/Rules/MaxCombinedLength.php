@@ -28,7 +28,8 @@ class MaxCombinedLength implements ValidationRule, DataAwareRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $combined = implode(' ', array_filter(array_map(
-            fn (string $field) => trim((string) ($this->data[$field] ?? '')),
+            // a field that isn't text is refused by its own 'string' rule, here it counts as empty
+            fn (string $field) => is_scalar($this->data[$field] ?? null) ? trim((string) $this->data[$field]) : '',
             $this->fields,
         ), fn (string $part) => $part !== ''));
 
