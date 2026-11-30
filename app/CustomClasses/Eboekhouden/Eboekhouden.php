@@ -23,7 +23,7 @@ class Eboekhouden
     protected function startSession(): ApiToken
     {
         // Request an access token
-        $response = Http::post($this->_baseUrl . '/v1/session', [
+        $response = $this->withLimits(Http::acceptJson())->post($this->_baseUrl . '/v1/session', [
             'accessToken' => Config::get('eboekhouden.api_token'),
             'source' => Config::get('eboekhouden.source'),
         ]);
@@ -53,10 +53,14 @@ class Eboekhouden
     protected function http(): PendingRequest
     {
         $sessionToken = $this->getSession();
-        return Http::baseUrl($this->_baseUrl)
+        return $this->withLimits(Http::baseUrl($this->_baseUrl)
             ->withHeader("Authorization", $sessionToken)
-            ->acceptJson()
-            // Because of QUEUE_DRIVER=sync a 10 second timeout and max 3 retries when not available
+            ->acceptJson());
+    }
+
+    private function withLimits(PendingRequest $request): PendingRequest
+    {
+        return $request
             ->timeout(10)
             ->retry(3, fn (int $attempt) => $attempt * 500, fn ($exception) => $exception instanceof RequestException
                 && in_array($exception->response->status(), [429, 503], true), throw: false);

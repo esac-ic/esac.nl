@@ -113,4 +113,25 @@ class SessionTokenTest extends TestCase {
         Http::assertSentCount(4);
     }
 
+    public function test_the_session_request_has_a_timeout_and_is_retried_when_busy()
+    {
+        $sessionAttempts = 0;
+        $sessionTimeout = null;
+        Http::preventStrayRequests();
+        Http::fake(function (Request $request, array $options) use (&$sessionAttempts, &$sessionTimeout) {
+            if ($request->url() === $this->_baseurl . '/v1/session') {
+                $sessionTimeout = $options['timeout'] ?? null;
+                return ++$sessionAttempts === 1
+                    ? Http::response(['message' => 'busy'], 503)
+                    : Http::response(['token' => 'specialToken', 'expiresIn' => 10000]);
+            }
+            return Http::response(['some-header' => 'ok']);
+        });
+
+        $response = $this->app->make(Eboekhouden::class)->get('test-request');
+
+        assertEquals('ok', $response['some-header']);
+        assertEquals(2, $sessionAttempts);
+        assertEquals(10, $sessionTimeout);
+    }
 }
