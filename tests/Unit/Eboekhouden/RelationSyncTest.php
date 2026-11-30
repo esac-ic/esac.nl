@@ -190,8 +190,11 @@ class RelationSyncTest extends TestCase
             User::withoutEvents(fn () => $user->update(['IBAN' => $iban]));
             $this->assertSame('update', $this->facade()->syncRelation($user)->action);
         }
+        // the created line stays, the update line is replaced
         $note = $this->relations[$user->eboekhouden_id]['note'];
-        $this->assertSame(1, substr_count($note, '[esac.nl]'));
+        $this->assertSame(1, substr_count($note, '[esac.nl] Created by the website'));
+        $this->assertSame(1, substr_count($note, '[esac.nl] Updated by the website'));
+        $this->assertSame(2, substr_count($note, '[esac.nl]'));
         $this->assertCount(3, $this->sent('PATCH', '/v1/relation'));
     }
 

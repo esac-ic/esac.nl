@@ -43,8 +43,8 @@ class EboekhoudenFacade
         'country2', 'website', 'iban', 'bic',
     ];
 
-    /** A note when it was changes last (only saves the last change, so it doesnt keep growing) "[esac.nl] <What> by the website on <Y-m-d H:i>" */
-    private const NOTE_LINE = '/^\[esac\.nl\][^\n]*$/m';
+    /** Only the update line "[esac.nl] Updated by the website on <Y-m-d H:i>" is replaced, one-time events (created, contact details removed, anonymised) add their own line */
+    private const UPDATED_LINE = '/^\[esac\.nl\] Updated by the website[^\n]*$/m';
 
     public function __construct(private readonly Eboekhouden $api)
     {
@@ -336,12 +336,12 @@ class EboekhoudenFacade
         return '[esac.nl] ' . ucfirst($what) . ' by the website on ' . now()->format('Y-m-d H:i');
     }
 
-    /** Replaces the website's line in the note (or adds it), so the note doesn't grow with every sync. */
+    /** Replaces the website's update line in the note (or adds it), so the note doesn't grow with every sync. */
     private function withNoteLine(string $note, string $what): string
     {
         $line = $this->noteLine($what);
-        return preg_match(self::NOTE_LINE, $note)
-            ? preg_replace(self::NOTE_LINE, $line, $note, 1)
+        return $what === 'updated' && preg_match(self::UPDATED_LINE, $note)
+            ? preg_replace(self::UPDATED_LINE, $line, $note, 1)
             : ltrim(rtrim($note) . "\n" . $line);
     }
 

@@ -65,7 +65,7 @@ class RemoveOldDataTest extends TestCase
             'emailAddress' => 'piet@example.org', 'emailAddressInvoice' => 'piet@example.org',
             'emailAddressReminder' => 'piet@example.org', 'iban' => 'NL91ABNA0417164300', 'mandate' => true,
             'mandateType' => 'D', 'mandateSignedDate' => '2015-09-01', 'termOfPayment' => 21, 'inactive' => true,
-            'note' => "Paid in cash 2016\n[esac.nl] Updated by the website on 2016-01-01 10:00",
+            'note' => "Paid in cash 2016\n[esac.nl] Created by the website on 2015-09-01 10:00\n[esac.nl] Updated by the website on 2016-01-01 10:00",
         ];
         return User::withoutEvents(fn () => User::factory()->member()->create(array_merge([
             'lid_af' => $leftOn, 'eboekhouden_id' => $id,
@@ -96,7 +96,9 @@ class RemoveOldDataTest extends TestCase
         $this->assertSame('NL91ABNA0417164300', $relation['iban']);
         $this->assertSame('lid_' . $user->eboekhouden_id, $relation['code']);
         $this->assertTrue($relation['inactive']);
-        $this->assertStringStartsWith("Paid in cash 2016\n[esac.nl] Contact details removed by the website", $relation['note']);
+        // the earlier lines stay, the removal adds its own
+        $this->assertStringStartsWith("Paid in cash 2016\n[esac.nl] Created by the website on 2015-09-01 10:00\n"
+            . "[esac.nl] Updated by the website on 2016-01-01 10:00\n[esac.nl] Contact details removed by the website", $relation['note']);
         $this->assertNotNull($user->fresh()->eboekhouden_contact_removed_at);
         $this->assertNull($user->fresh()->eboekhouden_anonymised_at);
     }
@@ -155,7 +157,8 @@ class RemoveOldDataTest extends TestCase
             $this->assertArrayNotHasKey($field, $relation, "$field was not removed");
         }
         $this->assertSame('lid_' . $old->eboekhouden_id, $relation['code']);
-        $this->assertStringContainsString('[esac.nl] Anonymised by the website', $relation['note']);
+        $this->assertMatchesRegularExpression('/^\[esac\.nl\] Created by the website.*\n\[esac\.nl\] Updated by the website.*\n'
+            . '\[esac\.nl\] Anonymised by the website/m', $relation['note']);
         $this->assertNotNull($old->fresh()->eboekhouden_anonymised_at);
         $this->assertNotNull($old->fresh()->eboekhouden_contact_removed_at);
 
@@ -179,6 +182,10 @@ class RemoveOldDataTest extends TestCase
         $this->travelTo('2027-01-01 12:00');
         $this->artisan('eboekhouden:remove-old-data', ['--apply' => true])->expectsOutputToContain('from 2019 has passed');
         $this->assertNotNull($user->fresh()->eboekhouden_anonymised_at);
+
+        // the whole history in the note: one line per one-time event, plus the last update
+        preg_match_all('/^\[esac\.nl\] (.*) by the website/m', $this->relationOf($user)['note'], $lines);
+        $this->assertSame(['Created', 'Updated', 'Contact details removed', 'Anonymised'], $lines[1]);
     }
 
     public function test_each_step_is_done_once()
