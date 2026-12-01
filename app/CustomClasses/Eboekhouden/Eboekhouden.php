@@ -5,6 +5,7 @@ namespace App\CustomClasses\Eboekhouden;
 use Exception;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
@@ -39,20 +40,26 @@ class Eboekhouden
         throw new Exception("Failed to retrieve an eboekhouden access token");
     }
 
-    protected function getSession(): string
+    /**
+     * The session for the configured URL and API token: a new EBOEKHOUDEN_API_TOKEN starts a new session right away,
+     * instead of the old one being used until it expires.
+     */
+    protected function getSession(bool $fresh = false): string
     {
-        $token = Cache::get('eboekhouden-api-token');
-        if($token === null || $token->isExpired()) {
-            $token = null;
+        $key = 'eboekhouden-session:' . sha1(
+            $this->_baseUrl . '|' . Config::get('eboekhouden.api_token') . '|' . Config::get('eboekhouden.source')
+        );
+        $token = $fresh ? null : Cache::get($key);
+        if (!$token instanceof ApiToken || $token->isExpired()) {
             $token = $this->startSession();
-            Cache::set('eboekhouden-api-token', $token);
+            Cache::put($key, $token, max(1, $token->secondsLeft()));
         }
         return $token->token;
     }
 
-    protected function http(): PendingRequest
+    protected function http(bool $freshSession = false): PendingRequest
     {
-        $sessionToken = $this->getSession();
+        $sessionToken = $this->getSession($freshSession);
         return $this->withLimits(Http::baseUrl($this->_baseUrl)
             ->withHeader("Authorization", $sessionToken)
             ->acceptJson());
@@ -68,11 +75,32 @@ class Eboekhouden
 
 
     /**
+     * Sends a request. When e-Boekhouden no longer accepts the session (it ended early, or the API token behind it was
+     * replaced), it is sent once more with a new session.
+     *
+     * @param callable(PendingRequest): Response $request
+     * @throws RequestException
+     */
+    private function send(callable $request): Collection
+    {
+        $response = $request($this->http());
+        if (self::sessionRejected($response)) {
+            $response = $request($this->http(freshSession: true));
+        }
+        return $response->throw()->collect();
+    }
+
+    private static function sessionRejected(Response $response): bool
+    {
+        return $response->status() === 401 || str_starts_with((string) $response->json('code'), 'API_SESSION_');
+    }
+
+    /**
      * @throws RequestException
      */
     public function get(string $url): Collection
     {
-        return $this->http()->get($url)->throw()->collect();
+        return $this->send(fn (PendingRequest $http) => $http->get($url));
     }
 
     /**
@@ -80,11 +108,7 @@ class Eboekhouden
      */
     public function post(string $url, array $body): Collection
     {
-        if ($body){
-            return $this->http()->asJson()->post($url, $body)->throw()->collect();
-        } else {
-            return $this->http()->post($url)->throw()->collect();
-        }
+        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->post($url, $body) : $http->post($url));
     }
 
     /**
@@ -92,11 +116,7 @@ class Eboekhouden
      */
     public function patch(string $url, array $body): Collection
     {
-        if ($body){
-            return $this->http()->asJson()->patch($url, $body)->throw()->collect();
-        } else {
-            return $this->http()->patch($url)->throw()->collect();
-        }
+        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->patch($url, $body) : $http->patch($url));
     }
 
     /**
@@ -104,10 +124,6 @@ class Eboekhouden
      */
     public function delete(string $url, array $body = []): Collection
     {
-        if ($body){
-            return $this->http()->asJson()->delete($url, $body)->throw()->collect();
-        } else {
-            return $this->http()->delete($url, $body)->throw()->collect();
-        }
+        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->delete($url, $body) : $http->delete($url, $body));
     }
 }

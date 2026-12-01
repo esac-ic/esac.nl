@@ -8,6 +8,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -63,11 +64,31 @@ class EboekhoudenFacade
         return (string) config('eboekhouden.api_token') !== '';
     }
 
+    /**
+     * What's wrong with the connection to e-Boekhouden, or null. The treasurer page shows this on every load, so
+     * e-Boekhouden is asked at most once a minute (every 15 seconds while there's a problem, so a fix shows soon).
+     */
     public function connectionProblem(): ?string
     {
         if (!$this->isConfigured()) {
             return null;
         }
+        $checked = Cache::get(self::connectionCacheKey());
+        if (is_array($checked)) {
+            return $checked['problem'];
+        }
+        $problem = $this->checkConnection();
+        Cache::put(self::connectionCacheKey(), ['problem' => $problem], $problem === null ? 60 : 15);
+        return $problem;
+    }
+
+    private static function connectionCacheKey(): string
+    {
+        return 'eboekhouden-connection-problem:' . sha1(config('eboekhouden.url') . '|' . config('eboekhouden.api_token'));
+    }
+
+    private function checkConnection(): ?string
+    {
         try {
             $this->api->get('/v1/relation?limit=1');
             return null;
@@ -122,6 +143,7 @@ class EboekhoudenFacade
             }
 
             $result = $this->syncRelation($user, $dryRun);
+            Cache::forget(self::connectionCacheKey()); // e-Boekhouden answered, an old warning is outdated
             if (!$dryRun) {
                 $user->forceFill([
                     'eboekhouden_synced_at' => now(),

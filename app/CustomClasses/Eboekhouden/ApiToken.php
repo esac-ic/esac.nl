@@ -19,4 +19,9 @@ class ApiToken
     {
         return $this->expiresAt < Carbon::now();
     }
+
+    public function secondsLeft(): int
+    {
+        return (int) Carbon::now()->diffInSeconds($this->expiresAt, false);
+    }
 }
