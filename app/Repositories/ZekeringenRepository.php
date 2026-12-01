@@ -21,14 +21,14 @@ class ZekeringenRepository implements IRepository
         $zekering->text = $data["text"];
         $zekering->createdBy = Auth::user()->id;
         $zekering->score = 1;
-    
+
         if (array_key_exists('parent', $data)) {
             $zekering->parent_id = $data["parent"];
             $zekering->has_parent = True;
         } else {
             $zekering->has_parent = False;
         }
-    
+
         $zekering->save();
     }
 

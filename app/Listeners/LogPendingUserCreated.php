@@ -10,7 +10,7 @@ use ReflectionClass;
 class LogPendingUserCreated implements ShouldQueue
 {
     private UserEventLogEntryRepository $logEntryRepository;
-    
+
     /**
      * Create the event listener.
      *
@@ -20,7 +20,7 @@ class LogPendingUserCreated implements ShouldQueue
     {
         $this->logEntryRepository = $logEntryRepository;
     }
-    
+
     /**
      * Handle the event.
      */

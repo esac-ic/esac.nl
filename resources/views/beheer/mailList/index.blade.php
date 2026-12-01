@@ -21,7 +21,7 @@
             </button>
         </div>
     @endif
-    
+
     <div class="row mb-3">
         <div class="col-md-6">
             <h1>{{'Mailing list'}}</h1>
@@ -35,7 +35,7 @@
                 >
                     @csrf
                     <button title="{{'Sync member mail lists'}}" type="submit" class="btn btn-primary"><span class="ion-loop" aria-hidden="true"></span> {{'Sync member mail lists'}}</button>
-                </form>    
+                </form>
                 <a href="{{url('mailList/create')}}" class="btn btn-primary" title="{{'New mailing list'}}">
                     <span class="ion-plus" aria-hidden="true"></span>
                     {{'New mailing list'}}
