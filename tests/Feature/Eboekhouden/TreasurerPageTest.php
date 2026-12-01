@@ -136,6 +136,44 @@ class TreasurerPageTest extends TestCase
             ->assertDontSee('refused the connection');
     }
 
+    private function connectionChecks(): int
+    {
+        return collect(Http::recorded())->filter(fn ($pair) => str_contains($pair[0]->url(), '/v1/relation?limit=1'))->count();
+    }
+
+    public function test_the_connection_is_checked_at_most_once_a_minute()
+    {
+        // the page must not wait for e-Boekhouden on every load (slow when e-Boekhouden is slow or unreachable)
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertOk();
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertOk();
+        $this->assertSame(1, $this->connectionChecks());
+
+        $this->travel(61)->seconds();
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertOk();
+        $this->assertSame(2, $this->connectionChecks());
+    }
+
+    public function test_a_warning_goes_away_after_a_successful_sync()
+    {
+        $this->sessionError = ['lockoutMinutes' => null, 'type' => 'security', 'code' => 'API_SESSION_005', 'title' => 'Access token is invalid.', 'status' => 400];
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertSee('The e-Boekhouden API token is invalid');
+
+        // the token is fixed: a sync works, the page doesn't keep showing the old warning
+        $this->sessionError = null;
+        $this->actingAs($this->admin)->post(route('eboekhouden.sync', $this->admin));
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertDontSee('API token');
+    }
+
+    public function test_a_warning_is_checked_again_after_15_seconds()
+    {
+        $this->sessionError = ['lockoutMinutes' => null, 'type' => 'security', 'code' => 'API_SESSION_005', 'title' => 'Access token is invalid.', 'status' => 400];
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertSee('The e-Boekhouden API token is invalid');
+
+        $this->sessionError = null;
+        $this->travel(16)->seconds();
+        $this->actingAs($this->admin)->get(route('eboekhouden.index'))->assertDontSee('API token');
+    }
+
     public function test_the_failed_syncs_list_says_when_all_is_well()
     {
         $synced = User::withoutEvents(fn () => User::factory()->member()->create(['eboekhouden_id' => 42]));

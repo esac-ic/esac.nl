@@ -46,6 +46,34 @@ class LogMemberDetailsChangedTest extends \TestCase
         $this->assertSame('Details of Piet Jansen changed: address, IBAN (by Anna Admin)', $entry->event_details);
     }
 
+    public function test_long_names_and_many_changed_fields_still_fit_and_keep_who_did_it()
+    {
+        // event_details is a varchar(255): a longer text made the insert, and with it saving the member, fail
+        $admin = User::factory()->member()->create(['firstname' => str_repeat('Anna', 20), 'preposition' => null, 'lastname' => 'Admin']);
+        $this->actingAs($admin);
+        $this->member->forceFill(['firstname' => str_repeat('Piet', 25), 'lastname' => str_repeat('Jansen', 16)])->saveQuietly();
+
+        $this->member->update(['street' => 'Markt', 'houseNumber' => '1', 'zipcode' => '5611 EB', 'city' => 'Eindhoven',
+            'country' => 'BE', 'phonenumber' => '0687654321', 'email' => 'new@example.org', 'IBAN' => 'NL91ABNA0417164300',
+            'incasso' => true, 'preposition' => 'van']);
+
+        [$entry] = $this->entries();
+        $this->assertLessThanOrEqual(255, mb_strlen($entry->event_details));
+        $this->assertStringStartsWith('Details of Piet', $entry->event_details);
+        $this->assertStringEndsWith(' (by ' . str_repeat('Anna', 20) . ' Admin)', $entry->event_details);
+        $this->assertSame('NL91ABNA0417164300', $this->member->fresh()->IBAN);
+    }
+
+    public function test_any_log_entry_is_cut_to_fit_the_column()
+    {
+        $entry = app(\App\Repositories\UserEventLogEntryRepository::class)->create([
+            'event_type' => 'Test', 'event_details' => str_repeat('x', 300), 'user_id' => null,
+        ]);
+
+        $this->assertSame(255, mb_strlen($entry->fresh()->event_details));
+        $this->assertStringEndsWith('…', $entry->event_details);
+    }
+
     public function test_the_values_are_not_logged()
     {
         $this->member->update(['IBAN' => 'NL91ABNA0417164300', 'phonenumber' => '0687654321', 'email' => 'new@example.org']);
