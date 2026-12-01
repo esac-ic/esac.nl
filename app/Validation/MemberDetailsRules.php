@@ -2,8 +2,10 @@
 
 namespace App\Validation;
 
+use App\Models\User;
 use App\Rules\MaxCombinedLength;
 use Closure;
+use Illuminate\Http\Request;
 use Intervention\Validation\Rules\Iban;
 
 /**
@@ -28,6 +30,14 @@ class MemberDetailsRules
                 $fail("The {$attribute} field must be text.");
             }
         };
+    }
+
+    /** Call before validating with rules(): the IBAN is validated as it will be stored, without spaces and in capitals. */
+    public static function prepare(Request $request): void
+    {
+        if ($request->filled('IBAN') && is_string($request->input('IBAN'))) {
+            $request->merge(['IBAN' => User::normalizeIban($request->input('IBAN'))]);
+        }
     }
 
     /** @return array<string, array> */

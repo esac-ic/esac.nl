@@ -108,7 +108,7 @@ class Eboekhouden
      */
     public function post(string $url, array $body): Collection
     {
-        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->post($url, $body) : $http->post($url));
+        return $this->send(fn (PendingRequest $http) => $http->post($url, $body));
     }
 
     /**
@@ -116,7 +116,7 @@ class Eboekhouden
      */
     public function patch(string $url, array $body): Collection
     {
-        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->patch($url, $body) : $http->patch($url));
+        return $this->send(fn (PendingRequest $http) => $http->patch($url, $body));
     }
 
     /**
@@ -124,6 +124,6 @@ class Eboekhouden
      */
     public function delete(string $url, array $body = []): Collection
     {
-        return $this->send(fn (PendingRequest $http) => $body ? $http->asJson()->delete($url, $body) : $http->delete($url, $body));
+        return $this->send(fn (PendingRequest $http) => $http->delete($url, $body));
     }
 }
