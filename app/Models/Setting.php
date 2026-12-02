@@ -12,8 +12,8 @@ class Setting extends Model
      * The specific settings are initialized through migrations (so not via a seeder or ui)
      * This note is here because squashing the migrations removed the INSERT operations.
      */
-    
-    
+
+
     //setting names
     const SETTING_BLOCKED_EMAIL_DOMAINS = 'SETTING_BLOCKED_EMAIL_DOMAINS';
     const SETTING_KILLSWITCH = 'SETTING_KILLSWITCH';

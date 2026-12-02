@@ -25,12 +25,12 @@
                     <span title="{{'New book'}}" class="ion-plus" aria-hidden="true"></span>
                     {{'New book'}}
                 </a>
-                
+
                 <a href="{{url('books/exportLibrary')}}" class="btn btn-primary">
                     <span title="{{'Export library'}}" class="ion-android-download" aria-hidden="true"></span>
                     {{'Export books'}}
                 </a>
-                
+
             </div>
         </div>
     </div>

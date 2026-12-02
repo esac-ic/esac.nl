@@ -26,7 +26,7 @@
                 @method('PATCH')
                 <button type="submit" class="btn btn-success"><em class="ion-checkmark"></em> {{'Approve as member'}}</button>
                 {{ html()->form()->close() }}
-                
+
                 <form method="post"
                       action="{{ route("users.removeAsPendingMember", $user) }}"
                       onsubmit="return confirm('Are you sure you want to remove {{$user->getName()}} as a pending member?');"

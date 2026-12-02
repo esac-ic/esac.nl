@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('user_event_log_entries', function (Blueprint $table) {
             $table->id();
-            
+
             //custom fields corresponding to the UserEventLogEntry model
             $table->string('event_type');
             $table->string('event_details');

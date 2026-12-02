@@ -144,7 +144,7 @@ class AgendaApplicationFormService
             foreach ($selectedElements as $element) {
                 $userline[$element] = $user[$element];
             }
-            
+
             array_push($activeUsers, $userline);
         }
 
