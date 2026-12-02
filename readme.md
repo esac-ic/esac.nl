@@ -38,40 +38,40 @@ On WSL you have 2 places where you can store/edit files:
 `compose.override.yaml` works on top of `compose.yaml`, it only uses the override when run locally and not in github actions. 
 
 1. Clone the project repository and cd into it
-	```
-	git clone https://github.com/esac-ic/esac.nl.git
-	cd esac.nl
-	```
+    ```
+    git clone https://github.com/esac-ic/esac.nl.git
+    cd esac.nl
+    ```
 2. Copy `.env.example` to `.env`.
-	```
-	cp .env.example .env
-	```
+    ```
+    cp .env.example .env
+    ```
 3. Build and start the containers (first run takes a few minutes)
-	```
-	docker compose up -d --build
-	```
+    ```
+    docker compose up -d --build
+    ```
 4. Set up the local dev instance
-	```
-	docker compose exec app composer install
-	docker compose exec app php artisan key:generate
-	docker compose exec app php artisan migrate --force
-	docker compose exec app php artisan db:seed --force
-	docker compose exec app php artisan storage:link
-	```
+    ```
+    docker compose exec app composer install
+    docker compose exec app php artisan key:generate
+    docker compose exec app php artisan migrate --force
+    docker compose exec app php artisan db:seed --force
+    docker compose exec app php artisan storage:link
+    ```
 5. Install and build the frontend assets
-	```
-	docker compose exec app npm install
-	docker compose exec app npm run build
-	```
-	Run `npm run build` again after changing CSS or JS files.
+    ```
+    docker compose exec app npm install
+    docker compose exec app npm run build
+    ```
+    Run `npm run build` again after changing CSS or JS files.
 6. Configure `mailman` once, otherwise mail list sync will error:
-	```
-	curl -u restadmin:restpass -X POST http://localhost:8001/3.1/domains -d mail_host=esac.nl
-	curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=alle-leden@esac.nl"
-	curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=nieuwsbrief@esac.nl"
-	curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=reunist@esac.nl"
-	```
-	(`restadmin`/`restpass` are the `MAIL_MAN_USERNAME`/`MAIL_MAN_PASSWORD` defaults from `.env.example`, change these if you changed them in the .env)
+    ```
+    curl -u restadmin:restpass -X POST http://localhost:8001/3.1/domains -d mail_host=esac.nl
+    curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=alle-leden@esac.nl"
+    curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=nieuwsbrief@esac.nl"
+    curl -u restadmin:restpass -X POST http://localhost:8001/3.1/lists -d "fqdn_listname=reunist@esac.nl"
+    ```
+    (`restadmin`/`restpass` are the `MAIL_MAN_USERNAME`/`MAIL_MAN_PASSWORD` defaults from `.env.example`, change these if you changed them in the .env)
 7. Visit http://localhost:8000
 
 When you are done, you can stop the server with `docker compose down`
@@ -87,95 +87,95 @@ PHP code changes are hot reloaded, no rebuild needed. If you want to step-debug 
 Tests run against their own disposable stack (the mysql test profile)
 
 1. Start the test database (it's behind the `test` profile, so it won't start with a plain `docker compose up`)
-	```
-	docker compose --profile test up -d mysql-test
-	```
+    ```
+    docker compose --profile test up -d mysql-test
+    ```
 2. Migrate 
-	```
-	docker compose exec -e DB_HOST=mysql-test app php artisan migrate --force
-	```
+    ```
+    docker compose exec -e DB_HOST=mysql-test app php artisan migrate --force
+    ```
 3. Build 
-	```
-	docker compose exec app npm run build
-	```
+    ```
+    docker compose exec app npm run build
+    ```
 4. Run the test
-	```
-	docker compose exec -e APP_ENV=testing -e DB_HOST=mysql-test app vendor/bin/phpunit
-	```
+    ```
+    docker compose exec -e APP_ENV=testing -e DB_HOST=mysql-test app vendor/bin/phpunit
+    ```
 
 ### Development environment (Ubuntu on Windows + Visual Studio Code, prevents having to install a lot on Windows)
 1. Install the following:
-	* Visual Studio Code: https://code.visualstudio.com/
-	* Ubuntu (Windows Subsystem for Linux): https://www.microsoft.com/store/productId/9PDXGNCFSCZV (link may break, just search for Ubuntu in the Windows Store. Make sure it's from Canonical Group)
-	* Enable WSL feature on Windows: Go to Open Control Panel -> Programs -> Programs and Features -> Turn Windows Feature on or off -> Check Windows Subsystem for Linux. 
+    * Visual Studio Code: https://code.visualstudio.com/
+    * Ubuntu (Windows Subsystem for Linux): https://www.microsoft.com/store/productId/9PDXGNCFSCZV (link may break, just search for Ubuntu in the Windows Store. Make sure it's from Canonical Group)
+    * Enable WSL feature on Windows: Go to Open Control Panel -> Programs -> Programs and Features -> Turn Windows Feature on or off -> Check Windows Subsystem for Linux. 
 2. Open Ubuntu, wait, and set a username and password when prompted
 3. Install necessary packages
-	```
-	sudo apt-get update
-	sudo apt-get upgrade
-	sudo apt-get --purge remove php-common
-	sudo apt-get install git php-common php-mysql php-cli php-gd php-curl php-dom php-zip composer mysql-server npm
-	```
+    ```
+    sudo apt-get update
+    sudo apt-get upgrade
+    sudo apt-get --purge remove php-common
+    sudo apt-get install git php-common php-mysql php-cli php-gd php-curl php-dom php-zip composer mysql-server npm
+    ```
 4. Start the MySQL (database) server, set a root password, create a database, and make MySQL start on root
-	```
-	sudo service mysql start
-	sudo mysql
-	ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'YOUR_PASSWORD_HERE';
-	CREATE DATABASE esac;
-	exit
-	sudo update-rc.d mysql defaults
-	```
+    ```
+    sudo service mysql start
+    sudo mysql
+    ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'YOUR_PASSWORD_HERE';
+    CREATE DATABASE esac;
+    exit
+    sudo update-rc.d mysql defaults
+    ```
 6. Clone the project repository 
-	```
-	git clone https://github.com/esac-ic/esac.nl.git
-	```
+    ```
+    git clone https://github.com/esac-ic/esac.nl.git
+    ```
 7. Move into the repository root 
-	```
-	cd esac.nl/
-	```
+    ```
+    cd esac.nl/
+    ```
 8. Copy .env.example to .env
-	```
-	cp .env.example .env
-	```
+    ```
+    cp .env.example .env
+    ```
 9. Edit .env using nano
-	```
-	nano .env
-	```
+    ```
+    nano .env
+    ```
    Alternatively, you can open the repository in VScode and use the IDE to edit the .env file
-	```
- 	code .
-  	```
+    ```
+    code .
+    ```
 10. As of now, the only thing you need to change is DB_PASSWORD. If you mindlessly copied the commands in step 4, the DB_PASSWORD should be set to "YOUR_PASSWORD_HERE". If you're using nano, press Ctrl X and follow instructions. If you're using vscode, just save the file.
 11. Make sure you've enabled the following extensions in your php.ini file. To find the location, use `php --ini` and note down the "Loaded Configuration File" path. You can use `sudo nano [path]` to then edit it. Make sure that these lines are uncommented (use Ctrl+W to search if you wish):
-	```
-	extension=pdo_mysql
-	```
+    ```
+    extension=pdo_mysql
+    ```
 12. Execute the following commands from the repository root
-	```
-	composer install
-	php artisan migrate
-	php artisan db:seed
-	php artisan key:generate
-	php artisan storage:link
-	npm install
-	npm run dev
-	```
-	`npm run dev` starts the Vite development server, which automatically reloads the page when you change CSS or JS files. Keep it running while you develop.
-	Alternatively you can build the files once with
-	```
-	npm run build
-	```
-	If the site tries to load its assets from `localhost:5173` while the development server isn't running, delete the leftover `public/hot` file.
-	If you get issues with npm, you can install [nvm](https://github.com/nvm-sh/nvm) and run `nvm install --lts` to install a version of node that should work.
+    ```
+    composer install
+    php artisan migrate
+    php artisan db:seed
+    php artisan key:generate
+    php artisan storage:link
+    npm install
+    npm run dev
+    ```
+    `npm run dev` starts the Vite development server, which automatically reloads the page when you change CSS or JS files. Keep it running while you develop.
+    Alternatively you can build the files once with
+    ```
+    npm run build
+    ```
+    If the site tries to load its assets from `localhost:5173` while the development server isn't running, delete the leftover `public/hot` file.
+    If you get issues with npm, you can install [nvm](https://github.com/nvm-sh/nvm) and run `nvm install --lts` to install a version of node that should work.
 13. Open another Ubuntu (from Windows Start) and run, from the repository root
-	```
-	code .
-	```
-	This will open Visual Studio Code in the codebase.
+    ```
+    code .
+    ```
+    This will open Visual Studio Code in the codebase.
 14. Then run
-	```
-	php artisan serve
-	```
+    ```
+    php artisan serve
+    ```
 15. You can then go to localhost:8000 in your favorite browser and view your own version of the esac website!
 
 
@@ -348,41 +348,41 @@ mailman create pending@esac.nl
 
 ### Development environment (Windows)
 1. you need the following programs to run the code on your local environment:
-	* A web serverXampp: https://www.apachefriends.org/index.html
-	* Composer: https://getcomposer.org/download/
-	* NodeJS: https://nodejs.org/en/download/
-	* Git: https://git-scm.com/download/win
+    * A web serverXampp: https://www.apachefriends.org/index.html
+    * Composer: https://getcomposer.org/download/
+    * NodeJS: https://nodejs.org/en/download/
+    * Git: https://git-scm.com/download/win
 
 2. Clone the project repository
-	```
-	git clone https://github.com/esac-ic/esac.nl.git
-	```
+    ```
+    git clone https://github.com/esac-ic/esac.nl.git
+    ```
 3. Create an .env file from .env.example, with your local values for 
 DB\_HOST, DB\_PORT, DB\_DATABASE, DB\_USERNAME and DB\_PASSWORD
 **Note**: When running your local environment on a certain port, let's say 3000, modify your `APP_URL` in the file to reflect that port, else the api's won't work
 
 4. Make sure you've enabled the following extensions in your php.ini file, this can be found next to the php.exe location
-	```
-	extension=fileinfo
-	extension=gd
-	extension=pdo_mysql
-	```
+    ```
+    extension=fileinfo
+    extension=gd
+    extension=pdo_mysql
+    ```
 5. Execute the following commands from the repository root
-	```
-	composer install
-	php artisan migrate
-	php artisan db:seed
-	php artisan key:generate
-	php artisan storage:link
-	npm install
-	npm run dev
-	```
-	`npm run dev` starts the Vite development server, which automatically reloads the page when you change CSS or JS files. Keep it running while you develop.
-	Alternatively you can build the files once with
-	```
-	npm run build
-	```
-	If the site tries to load its assets from `localhost:5173` while the development server isn't running, delete the leftover `public/hot` file.
+    ```
+    composer install
+    php artisan migrate
+    php artisan db:seed
+    php artisan key:generate
+    php artisan storage:link
+    npm install
+    npm run dev
+    ```
+    `npm run dev` starts the Vite development server, which automatically reloads the page when you change CSS or JS files. Keep it running while you develop.
+    Alternatively you can build the files once with
+    ```
+    npm run build
+    ```
+    If the site tries to load its assets from `localhost:5173` while the development server isn't running, delete the leftover `public/hot` file.
 
 ### Production environment
 When you update the server make sure you run the following commands

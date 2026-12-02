@@ -14,10 +14,10 @@ use Mockery\MockInterface;
 class UpdateUserTest extends \TestCase
 {
     use RefreshDatabase;
-    
+
     private User $admin;
     private User $member;
-    
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,15 +40,15 @@ class UpdateUserTest extends \TestCase
             'birthday' => '1990-01-01',
             'IBAN' =>  'NL02ABNA0123456789',
             'kind_of_member' => 'Initial'
-        
+
         ]);
         $this->admin->roles()->attach(Config::get('constants.Administrator'));
-        
+
         $this->member = User::factory()->member()->create([
             'email' => 'Initial', //email should change
         ]);
     }
-    
+
     public function test_admin_updates_self_email_unchanged()
     {
         $updateData = [
@@ -73,24 +73,24 @@ class UpdateUserTest extends \TestCase
             'kind_of_member' => $this->admin->kind_of_member,
         ];
         $oldEmail = $this->admin->email;
-        
+
         Event::fake(); //make sure event listeners are not called
-        
+
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldNotReceive('updateUserEmailFormAllMailList');
         });
-        
+
         $response = $this->actingAs($this->admin)->patch('/users/' . $this->admin->id, $updateData);
-        
+
         $response->assertRedirect('/users/' . $this->admin->id . '?back=false');
-        
+
         Event::assertNotDispatched(MemberKindChanged::class);
-        
+
         $newAdmin = User::find($this->admin->id);
-        
+
         $this->assertEquals($newAdmin->email, $updateData['email']);
         $this->assertEquals($newAdmin->email, $oldEmail);
-        
+
         $this->assertEquals($newAdmin->firstname, $updateData['firstname']);
         $this->assertEquals($newAdmin->lastname, $updateData['lastname']);
         $this->assertEquals($newAdmin->street, $updateData['street']);
@@ -109,7 +109,7 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newAdmin->IBAN, $updateData['IBAN']);
         $this->assertEquals($newAdmin->kind_of_member, $updateData['kind_of_member']);
     }
-    
+
     public function test_admin_updates_self_email_changed()
     {
         $updateData = [
@@ -133,21 +133,21 @@ class UpdateUserTest extends \TestCase
             'IBAN' =>  'BE71096123456769',
             'kind_of_member' => $this->admin->kind_of_member,
         ];
-        
+
         Event::fake(); //make sure event listeners are not called
-        
+
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldReceive('updateUserEmailForAllMailList')->once();
         });
-        
+
         $response = $this->actingAs($this->admin)->patch('/users/' . $this->admin->id, $updateData);
-        
+
         $response->assertRedirect('/users/' . $this->admin->id . '?back=false');
-        
+
         Event::assertNotDispatched(MemberKindChanged::class);
-        
+
         $newAdmin = User::find($this->admin->id);
-        
+
         $this->assertEquals($newAdmin->email, $updateData['email']);
         $this->assertEquals($newAdmin->firstname, $updateData['firstname']);
         $this->assertEquals($newAdmin->lastname, $updateData['lastname']);
@@ -166,7 +166,7 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newAdmin->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newAdmin->IBAN, $updateData['IBAN']);
     }
-    
+
     public function test_admin_updates_other_member()
     {
         $updateData = [
@@ -190,22 +190,22 @@ class UpdateUserTest extends \TestCase
             'IBAN' =>  'BE71096123456769',
             'kind_of_member' => 'reunist',
         ];
-        
+
         Event::fake(); //make sure event listeners are not called
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldReceive('updateUserEmailForAllMailList');
         });
-        
+
         $this->assertNotEquals($this->member->kind_of_member, $updateData['kind_of_member']); //sanity check that we update the member type as well
-        
+
         $response = $this->actingAs($this->admin)->patch('/users/' . $this->member->id, $updateData);
-        
+
         $response->assertRedirect('/users');
-        
+
         Event::assertDispatched(MemberKindChanged::class);
-        
+
         $newMember = User::find($this->member->id);
-        
+
         $this->assertEquals($newMember->email, $updateData['email']);
         $this->assertEquals($newMember->firstname, $updateData['firstname']);
         $this->assertEquals($newMember->lastname, $updateData['lastname']);
@@ -224,7 +224,7 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newMember->IBAN, $updateData['IBAN']);
     }
-    
+
     public function test_member_updates_self()
     {
         $updateData = [
@@ -250,21 +250,21 @@ class UpdateUserTest extends \TestCase
             'kind_of_member' => $this->member->kind_of_member,
             'remark' => $this->member->remark,
         ];
-        
+
         Event::fake(); //make sure event listeners are not called
-        
+
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldReceive('updateUserEmailForAllMailList')->once();
         });
-        
+
         $response = $this->actingAs($this->member)->patch('/users/' . $this->member->id, $updateData);
-        
+
         $response->assertRedirect('/users/' . $this->member->id . '?back=false');
-        
+
         Event::assertNotDispatched(MemberKindChanged::class);
-        
+
         $newMember = User::find($this->member->id);
-        
+
         $this->assertEquals($newMember->email, $updateData['email']);
         $this->assertEquals($newMember->firstname, $updateData['firstname']);
         $this->assertEquals($newMember->preposition, $updateData['preposition']);
@@ -286,7 +286,7 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->kind_of_member, $updateData['kind_of_member']);
         $this->assertEquals($newMember->remark,  $updateData['remark']);
     }
-    
+
     public function test_member_cannot_update_forbidden_fields()
     {
         $updateData = [
@@ -312,33 +312,33 @@ class UpdateUserTest extends \TestCase
             'kind_of_member' => 'Second',
             'remark' => 'Second',
         ];
-        
+
         $oldFirstName = $this->member->firstname;
         $oldLastName = $this->member->lastname;
         $oldPreposition = $this->member->preposition;
         $oldKindOfMember = $this->member->kind_of_member;
         $oldRemark = $this->member->remark;
-        
+
         Event::fake(); //make sure event listeners are not called
-        
+
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldReceive('updateUserEmailForAllMailList')->once();
         });
-        
+
         $response = $this->actingAs($this->member)->patch('/users/' . $this->member->id, $updateData);
-        
+
         $response->assertRedirect('/users/' . $this->member->id . '?back=false');
-        
+
         Event::assertNotDispatched(MemberKindChanged::class);
-        
+
         $newMember = User::find($this->member->id);
-        
+
         $this->assertEquals($newMember->firstname, $oldFirstName);
         $this->assertEquals($newMember->preposition, $oldPreposition);
         $this->assertEquals($newMember->lastname, $oldLastName);
         $this->assertEquals($newMember->kind_of_member, $oldKindOfMember);
         $this->assertEquals($newMember->remark,  $oldRemark);
-        
+
         $this->assertEquals($newMember->email, $updateData['email']);
         $this->assertEquals($newMember->street, $updateData['street']);
         $this->assertEquals($newMember->houseNumber, $updateData['houseNumber']);
@@ -355,7 +355,7 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newMember->IBAN, $updateData['IBAN']);
     }
-    
+
     public function test_member_cannot_update_others()
     {
         $updateData = [
@@ -381,21 +381,21 @@ class UpdateUserTest extends \TestCase
             'kind_of_member' => $this->member->kind_of_member,
             'remark' => $this->member->remarks,
         ];
-        
+
         Event::fake(); //make sure event listeners are not called
-        
+
         $oldAdminAttributes = User::find($this->admin->id)->getAttributes();
-        
+
         $mock = $this->mock(MailListFacade::class, function (MockInterface $mock) {
             $mock->shouldNotReceive('updateUserEmailFormAllMailList');
         });
-        
+
         $this->assertFalse($this->member->hasBackendRights()); //double check that the member doesn't have rights
-        
+
         $response = $this->actingAs($this->member)->patch('/users/' . $this->admin->id, $updateData);
-        
+
         $response->assertStatus(403);
-        
+
         Event::assertNotDispatched(MemberKindChanged::class);
         $this->assertEquals(User::find($this->admin->id)->getAttributes(), $oldAdminAttributes); //assert the admin model is unchanged
     }

@@ -1,0 +1,13 @@
+{
+    "Exclude": [
+        "^\\.idea/",
+        "^public/vendor/",
+        "^resources/assets/js/vendor/",
+        "^resources/assets/scss/custom/components/plugins/",
+        "^resources/assets/build/",
+        "^database/schema/"
+    ],
+    "Disable": {
+        "IndentSize": true
+    }
+}

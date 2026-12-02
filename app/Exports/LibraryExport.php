@@ -12,9 +12,9 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 
 class LibraryExport implements FromCollection, WithTitle, WithHeadings, ShouldAutoSize, WithMapping
 {
-    
+
     private BookRepository $bookRepository;
-    
+
     /**
      * All properties to be included in the export. Maps model property to header label.
      * Note: the keys should be the same as the model attributes
@@ -32,7 +32,7 @@ class LibraryExport implements FromCollection, WithTitle, WithHeadings, ShouldAu
     {
         $this->bookRepository = $bookRepository;
     }
-    
+
     /**
     * @return \Illuminate\Support\Collection
     */
@@ -40,21 +40,21 @@ class LibraryExport implements FromCollection, WithTitle, WithHeadings, ShouldAu
     {
         return $this->bookRepository->all(["*"]);
     }
-    
+
     public function title(): String
     {
         return 'Books';
     }
-    
+
     public function headings(): array
     {
         return array_values(LibraryExport::PROPERTY_LABELS);
     }
-    
+
     /**
      * Map a single book (row) to an array of cell values.
      * Note: The order of these values must match the order of the headings
-     * 
+     *
      * @param Book $book
      * @return array
      */
