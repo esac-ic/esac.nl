@@ -2,18 +2,18 @@
      aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            
+
             <div class="modal-header">
                 <h5 class="modal-title">{{'Export event log'}}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
-            </div>    
-        
+            </div>
+
             <div class="modal-body">
                 <form name="export-user-events-form" id="export-user-events-form" method="post" action="{{url('userEventLog/export')}}">
-                    @csrf    
-                    
+                    @csrf
+
                     <!-- checkboxes for event types -->
                     <div class="form-row">
                         <div class="form-group">
@@ -26,7 +26,7 @@
                             @endforeach
                         </div>
                     </div>
-                    
+
                     <!-- Start and end date selection -->
                     <div class="form-row">
                         <div class="form-group col-md-6">
@@ -48,7 +48,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="form-row">
                         <div class="my-4 mx-auto">
                             <button type="submit" class="btn btn-primary px-4"><i class="ion-android-download"></i> {{"Export to excel"}}</button>
@@ -59,7 +59,7 @@
         </div>
     </div>
 </div>
-    
+
 @section('modal_javascript')
     <!-- not entirely sure what these scripts do -->
     @vite(['resources/assets/js/vendor/moment.js', 'resources/assets/js/vendor/tempusdominus.js'])
@@ -92,7 +92,7 @@
                 $('#startDateBox').datetimepicker('maxDate', e.date);
             });
         });
-        
+
         $(document).ready(function() {
             $('#content_en').summernote(summernoteSettings);
         });

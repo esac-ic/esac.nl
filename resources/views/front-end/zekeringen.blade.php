@@ -19,7 +19,7 @@ TODO: voeg toe moet gewoon plusje worden
                         <h2 class="card-title">{{'Er wordt gezekerd dat...'}}</h2>
                         {!! $content !!}
                     </div>
-                </div>     
+                </div>
             </div>
             <div class="col-sm-4 d-flex flex-wrap">
                 <div class="card w-100">

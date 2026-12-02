@@ -13,21 +13,21 @@ use Tests\TestCase;
 class LogPendingUserCreatedTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_new_pending_member()
     {
         $user = User::factory()->create();
-        
+
         $event = new PendingUserCreated($user);
-        
+
         $this->assertEquals(0, UserEventLogEntry::all()->count());
-        
+
         $listener = new LogPendingUserCreated($this->app->make(UserEventLogEntryRepository::class));
         $listener->handle($event);
-        
+
         $this->assertEquals(1, UserEventLogEntry::all()->count());
         $logEntry = UserEventLogEntry::all()->first();
-        
+
         //assert correct event format
         $this->assertTrue($user->is($logEntry->user));
         $this->assertEquals((new \ReflectionClass(PendingUserCreated::class))->getShortName(),  $logEntry->event_type);

@@ -46,7 +46,7 @@ class ApplicationFormStoreRequest extends FormRequest
 
     /**
      * Makes sure that rows.*.options.*.value isn't empty, uses rows.*.options.*.name as a fallback
-     * 
+     *
      * @return void
      */
     protected function passedValidation(): void

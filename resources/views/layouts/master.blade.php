@@ -45,14 +45,14 @@
                 font-family: "Comic Sans MS", "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
             }
-            
+
             /* Adjust the main colors */
             head {
                 background-color: #ffb3c1 !important;
             }
             body, a, .btn {
-                color: #39ff14 !important; 
-                background-color: #ffb3c1 !important; 
+                color: #39ff14 !important;
+                background-color: #ffb3c1 !important;
             }
             p, h1, h2, h3, h4, h5, h6 {
                 color: #39ff14 !important;

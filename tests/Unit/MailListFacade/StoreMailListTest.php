@@ -22,23 +22,23 @@ class StoreMailListTest extends TestCase
                 ])
                 ->once();
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $data = [
             'id' => "",
             'address' => "test",
             ];
         $facade->storeMailList($data);
     }
-    
+
     public function test_already_existing_mail_list() {
         $exception = ClientException::create(new Request("POST", "http://localhost:8001/3.1/lists", [], '[fqdn_listname: "duplicate@esac.nl"]'), new Response(400, [], '{"title": "400 Bad Request", "description": "Mailing list exists"}'));
-       
+
         //the facade shouldn't handle exception
         $this->expectException(ClientException::class);
         $this->expectExceptionCode(400);
-        
+
         $this->mock(MailMan::class, function (MockInterface $mock) use ($exception) {
             $mock->shouldReceive('post')
                 ->withArgs([
@@ -48,9 +48,9 @@ class StoreMailListTest extends TestCase
                 ->once()
                 ->andThrow($exception);
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $data = [
             'id' => "",
             'address' => "duplicate",

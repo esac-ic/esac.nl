@@ -39,20 +39,20 @@ class StorePendingUserTest extends TestCase
             'privacy_policy' => 'True',
             'termsconditions' => 'True'
         ];
-        
+
         Event::fake();
         Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => true])]);
-        
+
         $this->assertEquals(0, User::all()->count());
-        
+
         $response = $this->post(route('user.signup'), $requestData);
-        
+
         $response->assertRedirect(route('front-end.signup'));
         Event::assertDispatched(PendingUserCreated::class);
         $this->assertEquals(1, User::all()->count());
-        
+
         $user =  User::first();
-        
+
         $this->assertEquals('initial@esac.nl', $user->email);
         $this->assertEquals('Initial', $user->firstname);
         $this->assertEquals('Initial', $user->lastname);
@@ -69,10 +69,10 @@ class StorePendingUserTest extends TestCase
         $this->assertEquals('1111AA', $user->emergencyzipcode);
         $this->assertEquals('Initial', $user->emergencycountry);
         $this->assertEquals('123456789', $user->IBAN);
-        
+
         $this->assertEquals(new Carbon('1990-01-01'), $user->birthDay);
         $this->assertEquals(1, $user->incasso);
-        
+
     }
 
     public function test_a_failed_captcha_is_rejected()

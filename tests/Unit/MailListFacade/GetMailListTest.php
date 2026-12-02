@@ -36,7 +36,7 @@ class GetMailListTest extends TestCase
                     "self_link" => "http://localhost:8001/3.1/lists/lid.esac.nl",
                     "http_etag" => "07bdc22d9deccfad6c5f97f4d985088774e851c2",
                 ]));
-            
+
             $mock->shouldReceive('get')
                 ->with('/lists/lid.esac.nl/roster/member')
                 ->once()
@@ -128,34 +128,34 @@ class GetMailListTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3",
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getMailList("lid.esac.nl");
-        
+
         $this->assertNotNull($response);
-        
+
         $this->assertEquals("lid.esac.nl",  $response->getId());
         $this->assertEquals("lid@esac.nl",  $response->getAddress());
         $this->assertEquals(5,              $response->getMembersCount());
         $this->assertEquals("Lid",          $response->getName());
         $this->assertCount(5,           $response->getMembers());
-        
+
         //test correct member parsing
         $this->assertEquals("Agustina van de Keebler",  $response->getMembers()[0]->getName());
         $this->assertEquals("Aiden van de Bergstrom",   $response->getMembers()[1]->getName());
         $this->assertEquals("Antonetta Haley",          $response->getMembers()[2]->getName());
         $this->assertEquals("Camden de Kovacek",        $response->getMembers()[3]->getName());
         $this->assertEquals("Dariana van Deckow",       $response->getMembers()[4]->getName());
-        
+
         $this->assertEquals("agustinavandekeebler@yahoo.com",   $response->getMembers()[0]->getAddress());
         $this->assertEquals("aidenvandebergstrom@hotmail.com",  $response->getMembers()[1]->getAddress());
         $this->assertEquals("antonettahaley@hotmail.com",       $response->getMembers()[2]->getAddress());
         $this->assertEquals("camdendekovacek@gmail.com",        $response->getMembers()[3]->getAddress());
         $this->assertEquals("darianavandeckow@gmail.com",       $response->getMembers()[4]->getAddress());
-        
+
     }
-    
+
     public function test_happy_flow_single_member()
     {
         $this->mock(MailMan::class, function (MockInterface $mock) {
@@ -175,7 +175,7 @@ class GetMailListTest extends TestCase
                     "self_link" => "http://localhost:8001/3.1/lists/lid.esac.nl",
                     "http_etag" => "07bdc22d9deccfad6c5f97f4d985088774e851c2",
                 ]));
-            
+
             $mock->shouldReceive('get')
                 ->with('/lists/lid.esac.nl/roster/member')
                 ->once()
@@ -203,24 +203,24 @@ class GetMailListTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3",
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getMailList("lid.esac.nl");
-        
+
         $this->assertNotNull($response);
-        
+
         $this->assertEquals("lid.esac.nl",  $response->getId());
         $this->assertEquals("lid@esac.nl",  $response->getAddress());
         $this->assertEquals(1,              $response->getMembersCount());
         $this->assertEquals("Lid",          $response->getName());
         $this->assertCount(1,           $response->getMembers());
-        
+
         //test correct member parsing
         $this->assertEquals("Agustina van de Keebler",  $response->getMembers()[0]->getName());
         $this->assertEquals("agustinavandekeebler@yahoo.com",   $response->getMembers()[0]->getAddress());
     }
-    
+
     public function test_happy_flow_no_members()
     {
         $this->mock(MailMan::class, function (MockInterface $mock) {
@@ -240,7 +240,7 @@ class GetMailListTest extends TestCase
                     "self_link" => "http://localhost:8001/3.1/lists/lid.esac.nl",
                     "http_etag" => "07bdc22d9deccfad6c5f97f4d985088774e851c2",
                 ]));
-            
+
             $mock->shouldReceive('get')
                 ->with('/lists/lid.esac.nl/roster/member')
                 ->once()
@@ -250,20 +250,20 @@ class GetMailListTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3",
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getMailList("lid.esac.nl");
-        
+
         $this->assertNotNull($response);
-        
+
         $this->assertEquals("lid.esac.nl",  $response->getId());
         $this->assertEquals("lid@esac.nl",  $response->getAddress());
         $this->assertEquals(0,              $response->getMembersCount());
         $this->assertEquals("Lid",          $response->getName());
         $this->assertCount(0,           $response->getMembers());
     }
-    
+
     function test_non_existent_mail_list()
     {
 
@@ -272,9 +272,9 @@ class GetMailListTest extends TestCase
         ]);
 
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getMailList("nonexistent.esac.nl");
-        
+
         $this->assertNull($response);
     }
 }

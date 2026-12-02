@@ -91,7 +91,7 @@ class MailListController extends Controller
         $this->_mailListFacade->deleteMemberFromMailList($mailList, $member);
     }
 
-    
+
     public function massMemberMailListSync(): RedirectResponse
     {
         // One job per member, so a long list doesn't hit the worker's timeout and each member is retried on its own

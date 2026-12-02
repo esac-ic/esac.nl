@@ -11,18 +11,18 @@ use Illuminate\Support\Facades\Config;
 
 class UserEventLogEntryController extends Controller
 {
-    public function __construct(private readonly UserEventLogEntryRepository $repository) 
+    public function __construct(private readonly UserEventLogEntryRepository $repository)
     {
         $this->middleware('auth');
         $this->middleware('authorize:' . Config::get('constants.Administrator'));
     }
-    
-    public function index(): View 
+
+    public function index(): View
     {
         $events = $this->repository->all(['*']);
         return view('beheer.userEventLog.index', compact('events'));
     }
-    
+
     public function export(Request $request, UserEventLogEntryRepository $repo)
     {
         $eventTypes = $request->eventTypes;
