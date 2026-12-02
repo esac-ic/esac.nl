@@ -12,21 +12,21 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 class LogOldMemberBecameMemberTest extends \TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_member_becomes_old_member()
     {
         $user = User::factory()->create();
-        
+
         $event = new OldMemberBecameMember($user);
-        
+
         $this->assertEquals(0, UserEventLogEntry::all()->count());
-        
+
         $listener = new LogOldMemberBecameMember($this->app->make(UserEventLogEntryRepository::class));
         $listener->handle($event);
-        
+
         $this->assertEquals(1, UserEventLogEntry::all()->count());
         $logEntry = UserEventLogEntry::all()->first();
-        
+
         //assert correct event format
         $this->assertTrue($user->is($logEntry->user));
         $this->assertEquals((new \ReflectionClass(OldMemberBecameMember::class))->getShortName(),  $logEntry->event_type);

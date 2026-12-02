@@ -121,15 +121,15 @@ class UserController extends Controller
                 'kind_of_member' => $user->kind_of_member,
             ]);
         }
-        
+
         $this->validateInput($request, $user->id);
-        
+
         if ($user->email != $request['email']) {
             $mailListFacade->updateUserEmailForAllMailList($user, $user->email, $request['email']);
         }
-        
+
         $this->_userRepository->update($user->id, $request->all());
-        
+
         if (Auth::user()->hasRole(Config::get('constants.Administrator'))) {
             $this->_userRepository->addRols($user->id, $request->get('roles', []));
         }
