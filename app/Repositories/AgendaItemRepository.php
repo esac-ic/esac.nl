@@ -106,7 +106,7 @@ class AgendaItemRepository implements IRepository
     }
 
     public function getFirstXItems($limit)
-    {   
+    {
         return AgendaItem::query()
             ->with('getApplicationFormResponses')
             ->whereDate('startDate', '>=', Carbon::now('Europe/Amsterdam'))

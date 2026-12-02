@@ -30,7 +30,7 @@ class AgendaItemFactory extends Factory
     }
 
     // hidden variations
-    
+
     public function not_hidden(): Factory
     {
         return $this->state(function (array $attributes) {

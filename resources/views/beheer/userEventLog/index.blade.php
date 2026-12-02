@@ -13,7 +13,7 @@
             </button>
         </div>
     @endif
-    
+
     <div class="row mb-3">
         <div class="col-md-6">
             <h1>{{'User event log'}}</h1>
@@ -43,14 +43,14 @@
         @endforeach
         </tbody>
     </table>
-    
+
     @include("beheer.userEventLog.export_dialog")
 @endsection
 
 @push('scripts')
-    <script src="{{mix("js/vendor/datatables.js")}}"></script>
+    @vite(['resources/assets/js/vendor/datatables.js'])
     @yield('modal_javascript')
-    <script>
+    <script type="module">
         $('#eventLog').DataTable({
             order: [[1, 'desc']],
         });

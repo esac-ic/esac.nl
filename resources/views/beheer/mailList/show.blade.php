@@ -98,7 +98,7 @@
 @endpush
 @push('scripts')
     @yield('modal_javascript')
-    <script>
+    <script type="module">
         $(document).ready(function() {
             $('#maillistMembers').dataTable();
         });
@@ -109,7 +109,7 @@
         $(document).on('click', '#deleteMember', function() {
             const mailListId = $(this).attr('data-mailList-id');
             const memberEmail = $(this).attr('data-member-email');
-            
+
             if (confirm('Are you sure you want to remove this member from {{$mailList->getAddress()}}?'))
             {
                 $.ajax({

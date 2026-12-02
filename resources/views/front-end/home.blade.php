@@ -57,7 +57,7 @@
             <div class="col-auto">
                 <h3>{{'Activities'}}</h3>
             </div>
-            <div class="col-auto">  
+            <div class="col-auto">
                 <a href="{{url('agenda')}}" class="btn btn-outline-primary">{{'See more'}}</a>
             </div>
         </div>

@@ -29,9 +29,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         \App\Events\PendingUserCreated::class => [
             \App\Listeners\LogPendingUserCreated::class,
-        ],  
+        ],
     ];
-    
+
     protected $subscribe = [
         \App\Listeners\UpdateMemberTypeMaillists::class,
     ];

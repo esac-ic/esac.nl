@@ -4,9 +4,6 @@
 {{'Info of ' . $user->getName()}}
 @endsection
 
-@push('styles')
-    <link rel="stylesheet" type="text/css" href="{{mix("css/vendor/datatables.css")}}">
-@endpush
 
 @section('content')
     @if(Session::has('message'))
@@ -28,7 +25,7 @@
                 {{ Form::open(array('url' => '/users/'.$user->id . '/approveAsPendingMember', 'method' => 'patch')) }}
                 <button type="submit" class="btn btn-success"><em class="ion-checkmark"></em> {{'Approve as member'}}</button>
                 {{ Form::close() }}
-                
+
                 <form method="post"
                       action="{{ route("users.removeAsPendingMember", $user) }}"
                       onsubmit="return confirm('Are you sure you want to remove {{$user->getName()}} as a pending member?');"
@@ -305,8 +302,8 @@
 @endsection
 
 @push('scripts')
-    <script src="{{mix("js/vendor/datatables.js")}}"></script>
-    <script>
+    @vite(['resources/assets/js/vendor/datatables.js'])
+    <script type="module">
         $('#registrations_table').DataTable({
             "order": [[ 1, "asc" ]],
             "ajax": {

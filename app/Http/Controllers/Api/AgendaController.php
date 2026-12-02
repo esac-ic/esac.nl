@@ -44,10 +44,10 @@ class AgendaController extends Controller
             $endDate = Carbon::createFromFormat('d-m-Y', $endDate)->endOfDay();
             $agendaItemQuery->where('startDate', '<=', $endDate);
         }
-        
+
         # If user is not an activity administrator, or not on the beheer page, filter out the hidden agenda items
-        if (Auth::guest() 
-            || !Auth::user()->hasRole(Config::get('constants.Activity_administrator')) 
+        if (Auth::guest()
+            || !Auth::user()->hasRole(Config::get('constants.Activity_administrator'))
             || $request->input('beheer') != true
         ) {
             $agendaItemQuery->where(function ($query) {

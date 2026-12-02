@@ -26,7 +26,7 @@
         <link href="https://fonts.googleapis.com/css?family=Rubik:300,400,400i,500" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
         @stack('styles')
-        <link rel="stylesheet" type="text/css" href="{{mix("css/app.css")}}">
+        @vite(['resources/assets/scss/theme.scss'])
 
         @php
             // This code allows for css changes based on the current timestamp.
@@ -45,14 +45,14 @@
                 font-family: "Comic Sans MS", "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
             }
-            
+
             /* Adjust the main colors */
             head {
                 background-color: #ffb3c1 !important;
             }
             body, a, .btn {
-                color: #39ff14 !important; 
-                background-color: #ffb3c1 !important; 
+                color: #39ff14 !important;
+                background-color: #ffb3c1 !important;
             }
             p, h1, h2, h3, h4, h5, h6 {
                 color: #39ff14 !important;
@@ -64,9 +64,9 @@
         @yield('main')
 
         <script>var APP_URL = "{{env('APP_URL')}}";</script>
-        <script src="{{mix("/js/vendor/jquery-bootstrap.js")}}"></script>
+        @vite(['resources/assets/js/vendor/jquery-bootstrap.js'])
+        @vite(['resources/assets/js/app.js'])
         @stack('scripts')
-        <script src="{{mix("/js/app.js")}}"></script>
     </body>
 </html>
 

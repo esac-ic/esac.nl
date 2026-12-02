@@ -21,7 +21,7 @@
                         aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="ion-navicon h3 text-white"></span>
                 </button>
-                
+
                 <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
                     <ul class="navbar-nav">
                         @php($menu = app()->make(\App\CustomClasses\MenuSingleton::MENUSINGLETON)) @foreach($menu->getMenuItems() as $menuItem)
@@ -46,7 +46,7 @@
                             @endif
                         @endforeach
                     </ul>
-                    
+
                     <ul class="navbar-nav">
                         @if (Auth::guest())
                             <li class="nav-item mr-2">
@@ -91,10 +91,10 @@
 </div>
 
 @push('scripts')
-    <script>
+    <script type="module">
         var navId = $('#scrollNav');
         var timeOut;
-        
+
         $(window).on('load resize', function () {
             var viewPortWidth = $(document).width();
             if (viewPortWidth < 992) {
@@ -103,12 +103,12 @@
                 window.cancelAnimationFrame(timeOut);
             } else {
                 navId.toggleClass('bg-dark', $(window).scrollTop() > 15);
-                
+
                 $(window).scroll(function () {
                     if (timeOut) {
                         window.cancelAnimationFrame(timeOut);
                     }
-                    
+
                     timeOut = window.requestAnimationFrame(function () {
                         navId.toggleClass('bg-dark', $(window).scrollTop() > 15);
                     });
