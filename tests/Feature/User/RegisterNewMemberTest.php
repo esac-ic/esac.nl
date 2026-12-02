@@ -36,7 +36,7 @@ class RegisterNewMemberTest extends TestCase
     #[Test]
     public function a_guest_can_register_a_new_user()
     {
-        
+
         $body = [
             'email' => 'test@esac.nl',
             'firstname' => 'esac',

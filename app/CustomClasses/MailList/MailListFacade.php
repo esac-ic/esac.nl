@@ -29,10 +29,10 @@ class MailListFacade
         $entries = $this->_mailManHandler->get('/lists')->get('entries', []);
         return collect($entries)->map($this->_mailListParser->parseMailManMailList(...));
     }
-    
+
     /**
      * Returns the ids of all mail lists
-     * 
+     *
      * @return string[] mailListIds
      * @throws RequestException
      */
@@ -74,7 +74,7 @@ class MailListFacade
             }
         }
     }
-    
+
     /**
      * Stores a mail list in mailman.
      *
@@ -96,7 +96,7 @@ class MailListFacade
     {
         $this->_mailManHandler->delete("/lists/" . $id);
     }
-    
+
     /**
      * Deletes/removes a member from a mail list.
      *
@@ -136,7 +136,7 @@ class MailListFacade
             \Log::error($e->getMessage());
         }
     }
-    
+
     /** @throws RequestException */
     public function deleteUserForAllMailList(User $user): void
     {
@@ -152,14 +152,14 @@ class MailListFacade
         $listIds->each(fn ($id) => $this->deleteMemberFromMailList($id, $oldEmail));
         $this->addUserToSpecifiedMailLists($newEmail, $user->getName(), $listIds);
     }
-    
+
     /**
      * Adds a user to an array of mail lists
-     * 
+     *
      * @param string $email the email address of the user
      * @param string $name the name of the user
      * @param array|Arrayable $mailListIds an array of mail list to add the user to
-     * 
+     *
      * @return void
      * @throws RequestException
      */

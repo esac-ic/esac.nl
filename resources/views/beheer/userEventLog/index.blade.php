@@ -13,7 +13,7 @@
             </button>
         </div>
     @endif
-    
+
     <div class="row mb-3">
         <div class="col-md-6">
             <h1>{{'User event log'}}</h1>
@@ -43,7 +43,7 @@
         @endforeach
         </tbody>
     </table>
-    
+
     @include("beheer.userEventLog.export_dialog")
 @endsection
 

@@ -22,9 +22,9 @@ class UserEventLogEntryRepository implements IRepository
             'event_details' => ['required', 'string'],
             'user_id' => ['nullable', 'integer'],
         ])->validate();
-        
+
         $logEntry = new UserEventLogEntry();
-        
+
         if ($validated['user_id'])
             $logEntry->user()->associate($validated['user_id']);
         $logEntry->event_type = $validated['event_type'];
@@ -32,7 +32,7 @@ class UserEventLogEntryRepository implements IRepository
         $logEntry->save();
         return $logEntry;
     }
-    
+
     /**
      * Not implemented, logs should not be able to change after creation
      */
@@ -40,7 +40,7 @@ class UserEventLogEntryRepository implements IRepository
     {
         throw new BadMethodCallException('Not implemented');
     }
-    
+
     /**
      * NOT implemented, we don't want to delete logs, so this method is not available.
      * @deprecated
@@ -64,7 +64,7 @@ class UserEventLogEntryRepository implements IRepository
     {
         return UserEventLogEntry::all($columns);
     }
-    
+
     /**
      * Find all user event logs that fulfill certain criteria
      *
@@ -78,13 +78,13 @@ class UserEventLogEntryRepository implements IRepository
     {
         $query = UserEventLogEntry::query()
         ->whereBetween('created_at', [$startDate, $endDate]);
-        
+
         if ($eventTypes != null)
         {
             $query = $query->whereIn('event_type', $eventTypes);
         }
-        
-        
+
+
         return $query->get()->makeHidden(['updated_at']);
     }
 }

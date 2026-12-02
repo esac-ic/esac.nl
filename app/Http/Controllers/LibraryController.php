@@ -72,7 +72,7 @@ class LibraryController extends Controller
         Session::flash("message", 'Book removed');
         return redirect()->route('books.index');
     }
-    
+
     public function exportLibrary(LibraryExport $libraryExport)
     {
         return $libraryExport->download('Library.xlsx');

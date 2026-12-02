@@ -15,7 +15,7 @@ use Tests\TestCase;
 class HandlePendingUserApprovedTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     private $mockedMailListFacade;
     private User  $user;
     private array $mailLists = [
@@ -48,11 +48,11 @@ class HandlePendingUserApprovedTest extends TestCase
             'value' => 'relationship.esac.nl',
         ],
     ];
-    
+
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->mockedMailListFacade = Mockery::mock(MailListFacade::class);
         $this->user = User::factory()->member()->create();
 
@@ -63,126 +63,126 @@ class HandlePendingUserApprovedTest extends TestCase
             'value' => $set['value'],
         ]))->values()->toArray());
     }
-    
+
     /*
      * Happy flow tests, there is not really an error flow
      */
     public function test_pending_member_becomes_normal_member()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['member']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('member');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_reunist()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['reunist']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('reunist');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_extraordinary_participant()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['extraordinary_member']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('extraordinary_member');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_honorary_member()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['honorary_member']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('honorary_member');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_member_of_merit()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['member_of_merit']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('member_of_merit');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_trainer()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['trainer']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('trainer');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
-    
+
     public function test_pending_member_becomes_relationship()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
-        
+
         $this->mockedMailListFacade->shouldReceive('addUserToSpecifiedMailLists')
             ->with($this->user->email, $this->user->getName(), [$this->mailLists['relationship']['value']])
             ->once();
-        
+
         $this->user->kind_of_member = Lang::get('relationship');
         $this->user->save();
-        
+
         $listener = new UpdateMemberTypeMaillists($this->mockedMailListFacade);
         $event = new PendingUserApproved($this->user);
-        
+
         $listener->handlePendingUserApproved($event);
     }
 }

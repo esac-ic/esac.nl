@@ -17,7 +17,7 @@ class LogOldMemberBecameMember implements ShouldQueue
     public function __construct(private readonly UserEventLogEntryRepository $logEntryRepository)
     {
     }
-    
+
     /**
      * Handle the event.
      */

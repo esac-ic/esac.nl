@@ -16,7 +16,7 @@ use function PHPUnit\Framework\assertEquals;
 class HandleMemberMassMailListSyncTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     private $mockedMailListFacade;
     private User  $user;
     private array $mailLists = [
@@ -49,18 +49,18 @@ class HandleMemberMassMailListSyncTest extends TestCase
             'value' => 'relationship.esac.nl',
         ],
     ];
-    
+
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->mockedMailListFacade = Mockery::mock(MailListFacade::class);
         $this->user = User::factory()->member()->create();
 
         Setting::query()->delete();
         Setting::insert(collect($this->mailLists)->map(fn ($set) => new Setting(['name' => $set['key'], 'type' => Setting::TYPE_STRING, 'value' => $set['value']]))->values()->toArray());
     }
-    
+
     public function test_add_single_normal_member()
     {
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
@@ -70,7 +70,7 @@ class HandleMemberMassMailListSyncTest extends TestCase
 
         $this->user->kind_of_member = Lang::get('member');
         $this->user->save();
-        
+
         User::all()->each(fn (User $user) => new MemberMassMailListSyncJob($user)->handle($this->mockedMailListFacade));
     }
 
@@ -90,22 +90,22 @@ class HandleMemberMassMailListSyncTest extends TestCase
                 ->with($user->email, $user->getName(), ['member.esac.nl'])
                 ->once();
         }
-        
+
         User::all()->each(fn (User $user) => new MemberMassMailListSyncJob($user)->handle($this->mockedMailListFacade));
     }
-    
+
     public function test_add_mix_of_members()
     {
         $this->user->kind_of_member = Lang::get('member');
         $this->user->save();
-        
+
         User::factory()->reunist()->create();
         User::factory()->extraordinary_participant()->create();
         User::factory()->honorary_member()->create();
         User::factory()->member_of_merit()->create();
         User::factory()->trainer()->create();
         User::factory()->relationship()->create();
-        
+
         $this->mockedMailListFacade->shouldNotReceive('removeUserFromSpecifiedMailLists');
 
 
