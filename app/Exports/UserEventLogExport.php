@@ -18,7 +18,7 @@ class UserEventLogExport implements FromCollection, WithTitle, WithHeadings, Sho
     private Array | null $eventTypes;
     private Carbon $startDate;
     private Carbon $endDate;
-    
+
      /**
      * All properties to be included in the export. Maps model property to header label.
      * Note: the keys should be the same as the model attributes
@@ -29,7 +29,7 @@ class UserEventLogExport implements FromCollection, WithTitle, WithHeadings, Sho
         "User name",
         "Event Details",
     ];
-    
+
     public function __construct(UserEventLogEntryRepository $userEventLogEntryRepository, Array | null $eventTypes, Array | null $names, Carbon $startDate, Carbon $endDate)
     {
         $this->repository = $userEventLogEntryRepository;
@@ -38,34 +38,34 @@ class UserEventLogExport implements FromCollection, WithTitle, WithHeadings, Sho
         $this->startDate = $startDate;
         $this->endDate = $endDate;
     }
-    
+
     public function collection()
     {
         $collection = $this->repository->findLogs($this->eventTypes, $this->startDate, $this->endDate);
         return $collection;
     }
-    
+
     public function title(): String
     {
         //add one hour because at time of writing project timezone is set to UTC instead of UTC+1
         return 'Event Log (' . Carbon::now()->addHour()->format("d-m-Y_H:i") . ')';
     }
-    
+
     /**
      * Returns the title but in a format that is nicer for filenames.
-     * 
+     *
      * @return string
      */
     public function fileName(): string
     {
         return str_replace(':', '', $this->title());
     }
-    
+
     public function headings(): array
     {
         return array_values(UserEventLogExport::PROPERTY_LABELS);
     }
-    
+
     public function map($event): array
     {
         return [

@@ -103,7 +103,7 @@ class UsersTableSeeder extends Seeder
         $user->remark = "Ik ben een test gebruiker";
         $user->pending_user = Carbon::now();
         $user->save();
-        
+
         //random fake users
         User::factory()->count(10)->create();
         User::factory()->member()->count(10)->create();

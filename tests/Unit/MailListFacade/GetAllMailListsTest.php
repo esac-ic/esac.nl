@@ -13,7 +13,7 @@ use Mockery\MockInterface;
 class GetAllMailListsTest extends \TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_get_multiple_mail_lists()
     {
         //mock so we don't actually send requests to the mailman API
@@ -81,40 +81,40 @@ class GetAllMailListsTest extends \TestCase
                     'http_etag' => "9573fac7ddf920034d94e469e4232c22fc8dd4ad"
                 ]));
         });
-        
+
         //make the object via the service container
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getAllMailLists();
-        
-        
+
+
         $this->assertCount(4, $response);
-        
+
         $this->assertEquals("alle-leden.esac.nl",   $response[0]->getId());
         $this->assertEquals("Alle-leden",           $response[0]->getName());
         $this->assertEquals("alle-leden@esac.nl",   $response[0]->getAddress());
         $this->assertEquals(1,                      $response[0]->getMembersCount());
         $this->assertEquals(array(),                         $response[0]->getMembers());
-        
+
         $this->assertEquals("lid.esac.nl",  $response[1]->getId());
         $this->assertEquals("Lid",          $response[1]->getName());
         $this->assertEquals("lid@esac.nl",  $response[1]->getAddress());
         $this->assertEquals(5,              $response[1]->getMembersCount());
         $this->assertEquals(array(),                 $response[1]->getMembers());
-        
+
         $this->assertEquals("nieuwsbrief.esac.nl",  $response[2]->getId());
         $this->assertEquals("Nieuwsbrief",          $response[2]->getName());
         $this->assertEquals("nieuwsbrief@esac.nl",  $response[2]->getAddress());
         $this->assertEquals(48,                     $response[2]->getMembersCount());
         $this->assertEquals(array(),                         $response[2]->getMembers());
-        
+
         $this->assertEquals("reunist.esac.nl",  $response[3]->getId());
         $this->assertEquals("Reunist",          $response[3]->getName());
         $this->assertEquals("reunist@esac.nl",  $response[3]->getAddress());
         $this->assertEquals(0,                  $response[3]->getMembersCount());
         $this->assertEquals(array(),                     $response[3]->getMembers());
     }
-    
+
     public function test_no_mail_lists()
     {
         //mock so we don't actually send requests to the mailman API
@@ -128,13 +128,13 @@ class GetAllMailListsTest extends \TestCase
                     'http_etag' => "9573fac7ddf920034d94e469e4232c22fc8dd4ad"
                 ]));
         });
-        
+
         //make the object via the service container
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getAllMailLists();
-        
-        
+
+
         $this->assertCount(0, $response);
         $this->assertEquals(collect(), $response);
     }
