@@ -16,29 +16,29 @@ use PhpOffice\PhpSpreadsheet\Exception;
 class UserEventLogEntryController extends Controller
 {
     private UserEventLogEntryRepository $repository;
-    
-    public function __construct(UserEventLogEntryRepository $repository) 
+
+    public function __construct(UserEventLogEntryRepository $repository)
     {
         $this->middleware('auth');
         $this->middleware('authorize:' . Config::get('constants.Administrator'));
-        
+
         $this->repository = $repository;
     }
-    
-    public function index() 
+
+    public function index()
     {
         $events = $this->repository->all(['*']);
         return view('beheer.userEventLog.index', compact('events'));
     }
-    
+
     public function export(Request $request, Excel $excel, UserEventLogEntryRepository $repo)
     {
         $eventTypes = $request->eventTypes;
-        
+
         $names = $request->names;
         $startDate = Carbon::parse($request->startDate);
         $endDate = Carbon::parse($request->endDate);
-        
+
         $export = new UserEventLogExport($repo, $eventTypes, $names, $startDate, $endDate);
         return $excel->download($export, $export->fileName() . '.xlsx');
     }

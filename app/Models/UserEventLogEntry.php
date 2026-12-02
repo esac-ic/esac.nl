@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserEventLogEntry extends Model
 {
     use HasFactory;
-    
+
     /**
      * @var mixed|string
      */
@@ -21,7 +21,7 @@ class UserEventLogEntry extends Model
         'event_type',
         'event_details',
     ];
-    
+
     /**
      * Related user object
      */
