@@ -68,7 +68,7 @@ return [
             'applicationKey' => env('B2_APPLICATION_KEY'),
             'bucketName'     => env('B2_BUCKETNAME'),
         ],
-        
+
 
     ],
 

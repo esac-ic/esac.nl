@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum EmergencyRelation: string 
+enum EmergencyRelation: string
 {
     case PARENT = "Parent";
     case SIBLING = "Sibling";
@@ -12,7 +12,7 @@ enum EmergencyRelation: string
     case OTHER = "Other";
 
     public static function labels(): array
-    {   
+    {
         return array_column(EmergencyRelation::cases(), 'value', 'value');
     }
 }

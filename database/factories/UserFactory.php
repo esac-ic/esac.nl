@@ -17,7 +17,7 @@ class UserFactory extends Factory
         $lastName = fake()->lastName();
         $domain = fake()->freeEmailDomain();
         $email = str_replace(" ", "", $firstName . $preposition . $lastName . "@" . $domain);
-        
+
         return [
             'email' => $email,
             'password' => bcrypt(fake()->password()),
@@ -48,9 +48,9 @@ class UserFactory extends Factory
             'remark' => fake()->sentence(),
         ];
     }
-    
+
     //member type variations
-    
+
     public function member(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -59,7 +59,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function reunist(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -68,7 +68,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function extraordinary_participant(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -77,7 +77,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function honorary_member(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -86,7 +86,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function member_of_merit(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -95,7 +95,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function trainer(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -104,7 +104,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function relationship(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -113,7 +113,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function lidAf(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -122,7 +122,7 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
     public function pending(): Factory
     {
         return $this->state(function (array $attributes) {
@@ -132,5 +132,5 @@ class UserFactory extends Factory
             ];
         });
     }
-    
+
 }
