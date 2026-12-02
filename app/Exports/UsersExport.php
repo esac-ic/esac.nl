@@ -11,6 +11,12 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 
 class UsersExport implements FromCollection, WithTitle, WithHeadings, ShouldAutoSize
 {
+    private const COLUMNS = [
+        'id', 'email', 'firstname', 'preposition', 'lastname', 'street', 'houseNumber', 'city', 'zipcode', 'country',
+        'phonenumber', 'phonenumber_alt', 'emergencyNumber', 'emergencyHouseNumber', 'emergencystreet', 'emergencycity',
+        'emergencyzipcode', 'emergencycountry', 'birthDay', 'kind_of_member', 'IBAN', 'incasso', 'remark', 'created_at',
+    ];
+
     private $userRepository;
 
     public function __construct(UserRepository $userRepository)
@@ -26,10 +32,13 @@ class UsersExport implements FromCollection, WithTitle, WithHeadings, ShouldAuto
         $activeUsers = $this->userRepository->getCurrentUsers(['*'], ['certificates']);
         $exportData = [];
         foreach ($activeUsers as $user) {
-            $user->makeHidden(['updated_at', 'lid_af', 'pending_user']);
             $data = $user->toArray();
-            $data['certificates'] = $user->getCertificationsAbbreviations();
-            array_push($exportData, $data);
+            $row = [];
+            foreach (self::COLUMNS as $column) {
+                $row[$column] = $data[$column] ?? null;
+            }
+            $row['certificates'] = $user->getCertificationsAbbreviations();
+            $exportData[] = $row;
         }
 
         return new Collection($exportData);
@@ -70,7 +79,6 @@ class UsersExport implements FromCollection, WithTitle, WithHeadings, ShouldAuto
             'Birthdate',
             'Kind of member',
             'IBAN',
-            'BIC',
             'Accept Automatic Collection',
             'Remarks',
             'User created at',

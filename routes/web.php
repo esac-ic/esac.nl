@@ -70,6 +70,12 @@ Route::delete('images/delete', 'StorageController@deleteImage');
 Route::get('agendaItems/{agendaItem}/copy', 'AgendaItemController@copy')->name('copyAgendaItem');
 
 Route::get('userEventLog', 'UserEventLogEntryController@index')->name('user-event-log-entry.index');
+
+// e-Boekhouden: the treasurer's overview, retry a sync, deactivate members who left
+Route::get('beheer/eboekhouden', 'EboekhoudenController@index')->name('eboekhouden.index');
+Route::post('beheer/eboekhouden/deactivate', 'EboekhoudenController@deactivate')->name('eboekhouden.deactivate');
+Route::post('beheer/eboekhouden/{user}/sync', 'EboekhoudenController@sync')->name('eboekhouden.sync');
+Route::post('beheer/eboekhouden/{user}/reactivate', 'EboekhoudenController@reactivate')->name('eboekhouden.reactivate');
 Route::post('userEventLog/export', 'UserEventLogEntryController@export')->name('user-event-log-entry.export');
 
 //inschrijf routes

@@ -10,6 +10,7 @@ use App\Models\Rol;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Rules\EmailDomainValidator;
+use App\Validation\MemberDetailsRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
@@ -189,22 +190,18 @@ class UserController extends Controller
 
     private function validateInput(Request $request, int $userId = null)
     {
+        MemberDetailsRules::prepare($request);
+
         $this->validate($request, [
             'email' => [
                 'required',
                 'email',
-                'max:255',
+                'max:150',
                 'unique:users,email,' . $userId, // Exclude the user being edited's email
                 new EmailDomainValidator(),
             ],
-            'firstname' => 'required|max:255',
-            'lastname' => 'required|max:255',
-            'street' => 'required|max:255',
-            'houseNumber' => 'required|max:255',
-            'city' => 'required|max:255',
-            'zipcode' => 'required|max:255',
-            'country' => 'required|max:255',
-            'phonenumber' => 'required|max:255',
+            // name, address, phone number and IBAN: the same rules (and e-Boekhouden's limits) for sign-up and editing
+            ...MemberDetailsRules::rules(),
             'emergencyNumber' => 'required|max:255',
             'emergencyHouseNumber' => 'required|max:255',
             'emergencystreet' => 'required|max:255',
@@ -212,7 +209,6 @@ class UserController extends Controller
             'emergencyzipcode' => 'required|max:255',
             'emergencycountry' => 'required|max:255',
             'birthDay' => 'required|date',
-            'IBAN' => 'required|max:255',
         ]);
 
         // These fields are only required for administrators.

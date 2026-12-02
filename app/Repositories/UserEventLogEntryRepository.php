@@ -5,9 +5,12 @@ namespace App\Repositories;
 use App\Models\UserEventLogEntry;
 use BadMethodCallException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class UserEventLogEntryRepository implements IRepository
 {
+    public const DETAILS_MAX = 255;
+
     /**
      * Create log entry.
      *
@@ -26,7 +29,8 @@ class UserEventLogEntryRepository implements IRepository
         if ($validated['user_id'])
             $logEntry->user()->associate($validated['user_id']);
         $logEntry->event_type = $validated['event_type'];
-        $logEntry->event_details = $validated['event_details'];
+        // the column is a varchar(255): a longer text would make the insert fail, and with it what was being logged
+        $logEntry->event_details = Str::limit($validated['event_details'], self::DETAILS_MAX - 1, '…');
         $logEntry->save();
         return $logEntry;
     }
@@ -72,13 +76,12 @@ class UserEventLogEntryRepository implements IRepository
      *
      * @return Builder[]|\Illuminate\Database\Eloquent\Collection
      */
-    public function findLogs(Array | null $eventTypes, \Carbon\Carbon $startDate, \Carbon\Carbon $endDate)
+    public function findLogs(array|null $eventTypes, \Carbon\Carbon $startDate, \Carbon\Carbon $endDate)
     {
         $query = UserEventLogEntry::query()
-        ->whereBetween('created_at', array($startDate, $endDate));
+            ->whereBetween('created_at', array($startDate, $endDate));
 
-        if ($eventTypes != null)
-        {
+        if ($eventTypes != null) {
             $query = $query->whereIn('event_type', $eventTypes);
         }
 
