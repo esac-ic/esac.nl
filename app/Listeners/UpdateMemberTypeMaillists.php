@@ -14,7 +14,7 @@ use Illuminate\Events\Dispatcher;
 class UpdateMemberTypeMaillists implements ShouldQueue
 {
     private MailListFacade $mailListFacade;
-    
+
     /**
      * Create the event listener.
      */
@@ -22,7 +22,7 @@ class UpdateMemberTypeMaillists implements ShouldQueue
     {
         $this->mailListFacade = $mailListFacade;
     }
-    
+
     /**
      * Removes the member from the maillists associated with their old member type
      * and then adds them to the maillists for their new member type.
@@ -35,10 +35,10 @@ class UpdateMemberTypeMaillists implements ShouldQueue
         //compute difference in the maillists
         $oldLists = collect(self::getMemberTypeMailLists($event->previousMemberType));
         $newLists = collect(self::getMemberTypeMailLists($event->newMemberType));
-        
+
         $removeFromLists = $oldLists->diff($newLists);
         $addToLists = $newLists->diff($oldLists);
-        
+
         if ($removeFromLists->isNotEmpty()) {
             $this->mailListFacade->removeUserFromSpecifiedMailLists($event->user->email, $removeFromLists->all());
         }
@@ -46,7 +46,7 @@ class UpdateMemberTypeMaillists implements ShouldQueue
             $this->mailListFacade->addUserToSpecifiedMailLists($event->user->email, $event->user->getName(), $addToLists->all());
         }
     }
-    
+
     /**
      * Add the member to their membership type mail lists.
      *
@@ -57,8 +57,8 @@ class UpdateMemberTypeMaillists implements ShouldQueue
     {
         $this->addUserToMailLists($event->user, $event->user->kind_of_member);
     }
-    
-    
+
+
     /**
      * Adds a pending user to their member type maillists
      * (In practice this would always be the normal member maillists)
@@ -70,7 +70,7 @@ class UpdateMemberTypeMaillists implements ShouldQueue
     {
         $this->addUserToMailLists($event->user, $event->user->kind_of_member);
     }
-    
+
     public function subscribe(Dispatcher $events): array
     {
         return [
@@ -79,7 +79,7 @@ class UpdateMemberTypeMaillists implements ShouldQueue
             PendingUserApproved::class => 'handlePendingUserApproved',
         ];
     }
-    
+
     /**
      * Add user to the maillists for their kind of member specified in the settings table
      * @param User $user
@@ -89,12 +89,12 @@ class UpdateMemberTypeMaillists implements ShouldQueue
     public function addUserToMailLists(User $user, string $memberType): void
     {
         $mailLists = collect(self::getMemberTypeMailLists($memberType));
-        
+
         if ($mailLists->isNotEmpty()) {
             $this->mailListFacade->addUserToSpecifiedMailLists($user->email, $user->getName(), $mailLists->all());
         }
     }
-    
+
     /**
      * Fetch and process the maillists associated with a membership type in the settings.
      *
@@ -132,12 +132,12 @@ class UpdateMemberTypeMaillists implements ShouldQueue
                 $mailLists = "";
                 break;
         }
-        
+
         //check if there are maillists specified
         if ($mailLists == "") {
             return [];
         }
-        
+
         //split the list of maillists
         return explode(";", $mailLists);
     }

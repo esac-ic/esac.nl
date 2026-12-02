@@ -94,11 +94,11 @@ class MailListController extends Controller
         $this->_mailListFacade->deleteMemberFromMailList($mailList, $member);
     }
 
-    
+
     public function massMemberMailListSync()
     {
         $users = $this->userRepository->getCurrentUsers(); //should give user objects
-        
+
         MemberMassMailListSyncJob::dispatch($users); //add all these users to the maillists corresponding to their member types.
         return redirect('/mailList');
     }

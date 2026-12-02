@@ -107,7 +107,7 @@ class MailList
         $this->members[] = $member;
         return $this;
     }
-    
+
     public function getMemberEmails(): array
     {
         return collect($this->members)->map(fn (MailListMember $member) => $member->getAddress())->all();

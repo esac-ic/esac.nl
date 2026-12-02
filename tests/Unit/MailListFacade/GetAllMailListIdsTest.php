@@ -11,7 +11,7 @@ use TestCase;
 class GetAllMailListIdsTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_no_mail_lists()
     {
         $this->mock(MailMan::class, function (MockInterface $mock) {
@@ -24,14 +24,14 @@ class GetAllMailListIdsTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3"
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getAllMailListIds();
-        
+
         $this->assertEmpty($response);
     }
-    
+
     public function test_single_mail_list()
     {
         $this->mock(MailMan::class, function (MockInterface $mock) {
@@ -59,15 +59,15 @@ class GetAllMailListIdsTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3"
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getAllMailListIds();
-        
+
         $this->assertCount(1, $response);
         $this->assertEquals("alle-leden.esac.nl", $response[0]);
     }
-    
+
     public function test_multiple_mail_lists()
     {
         $this->mock(MailMan::class, function (MockInterface $mock) {
@@ -121,11 +121,11 @@ class GetAllMailListIdsTest extends TestCase
                     "http_etag" => "32223434a0f3af4cdc4673d1fbc5bac1f6d98fd3"
                 ]));
         });
-        
+
         $facade = $this->app->make(MailListFacade::class);
-        
+
         $response = $facade->getAllMailListIds();
-        
+
         $this->assertCount(3, $response);
         $this->assertEquals("alle-leden.esac.nl", $response[0]);
         $this->assertEquals("lid.esac.nl", $response[1]);

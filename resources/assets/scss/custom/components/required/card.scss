@@ -1,5 +1,5 @@
-// 
-// 
+//
+//
 // card.scss
 //
 //
@@ -155,7 +155,7 @@ h5.card-title{
     .card-body{
       padding: $spacer*1.5;
     }
-  }  
+  }
 }
 
 
@@ -216,7 +216,7 @@ a.card{
   transition: background-color .35s ease, border-color .35s ease;
   &:not([aria-selected="true"]){
     background-color: transparent;
-    border-color: transparent; 
+    border-color: transparent;
     &:hover{
       background-color: darken($gray-100,2%);
     }

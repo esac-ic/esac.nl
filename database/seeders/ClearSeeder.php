@@ -34,7 +34,7 @@ class ClearSeeder extends Seeder
         } catch (Exception $e) {
             \Log::error($e->getMessage());
         }
-        
+
         Zekering::getQuery()->delete();
         Certificate::getQuery()->delete();
         MenuItem::getQuery()->delete();
@@ -47,6 +47,6 @@ class ClearSeeder extends Seeder
         User::getQuery()->delete();
         Rol::getQuery()->delete();
         UserEventLogEntry::getQuery()->delete();
-        
+
     }
 }

@@ -1,5 +1,5 @@
-// 
-// 
+//
+//
 // spacing.scss
 //
 //
@@ -27,7 +27,7 @@ section{
 @include media-breakpoint-up(sm) {
   section{
     padding: $spacer*3 0;
-  }  
+  }
 }
 
 .space-0{
@@ -115,5 +115,5 @@ section + section.flush-with-above{
 }
 .mb--8{
   margin-bottom: -8rem;
-}  
+}
 }

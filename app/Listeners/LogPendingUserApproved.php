@@ -10,7 +10,7 @@ use ReflectionClass;
 class LogPendingUserApproved implements ShouldQueue
 {
     private UserEventLogEntryRepository $logEntryRepository;
-    
+
     /**
      * Create the event listener.
      *

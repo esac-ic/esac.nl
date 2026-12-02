@@ -40,7 +40,7 @@ class PendingUserController extends Controller
         $this->validateInput($request);
 
         $this->_userRepository->createPendingUser($request->all());
-        
+
         Session::flash("message", 'Your membership request is pending, we will get back to you as soon as possible');
 
         return redirect('/signup');
@@ -56,7 +56,7 @@ class PendingUserController extends Controller
     public function approveAsPendingMember(Request $request, User $user)
     {
         $user->approveAsPendingMember();
-        
+
         return redirect('users/pending_members');
     }
 

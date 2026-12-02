@@ -40,7 +40,7 @@ import { useAgendaStore } from '../../store';
 import AgendaFilters from './AgendaFilters.vue';
 import AgendaItem from './AgendaItem.vue';
 import AgendaPagination from './AgendaPagination.vue';
-    
+
     export default {
         name: "Agenda",
         components: {
@@ -56,7 +56,7 @@ import AgendaPagination from './AgendaPagination.vue';
         },
         mounted () {
             this.fetchAgendaItems();
-            
+
             this.titleText = 'Activities';
             this.exportText = 'Export';
             this.filterText = 'Filters';

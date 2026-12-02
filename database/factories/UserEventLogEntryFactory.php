@@ -30,7 +30,7 @@ class UserEventLogEntryFactory extends Factory
         PendingUserApproved::class,
         PendingUserRemoved::class,
     ];
-    
+
     /**
      * Define the model's default state.
      *
@@ -39,7 +39,7 @@ class UserEventLogEntryFactory extends Factory
     public function definition(): array
     {
         $eventType = fake()->randomElement(UserEventLogEntryFactory::LOGGABLE_USER_EVENTS);
-        
+
         $eventDetails = match ($eventType) {
             MemberKindChanged::class => "User changed from ... to ...",
             MemberBecameOldMember::class => "User became old member",
@@ -49,16 +49,16 @@ class UserEventLogEntryFactory extends Factory
             PendingUserRemoved::class => "User was removed as a pending member",
             default => "Unknown event type",
         };
-        
+
         $eventType = (new ReflectionClass($eventType))->getShortName(); //turn it to the display name
-        
+
         return [
             'event_type' => $eventType,
             'event_details' => $eventDetails,
             'created_at' => fake()->dateTimeThisYear(),
         ];
     }
-    
+
     public function randomUser(int $totalNrOfUsers): Factory
     {
         return $this->state(function (array $attributes) use($totalNrOfUsers) {
