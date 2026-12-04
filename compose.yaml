@@ -1,80 +1,130 @@
+# The development setup: `docker compose up --build` installs, migrates, seeds and serves http://localhost:8000.
+# Production runs infra/compose.yaml.
 name: esac
 
+# The dev image on your checkout
 x-app: &app
-  image: ${APP_IMAGE:-ghcr.io/esac-ic/esac.nl:latest}
-  env_file: .env
-  environment: &app-environment
-    LOG_CHANNEL: stderr
-    SESSION_SECURE_COOKIE: "true"
-    VIEW_COMPILED_PATH: /tmp/views
+  image: esac-app-dev
+  build:
+    context: .
+    target: dev
+  # Your user id, so created files are yours (on Linux, set UID/GID in .env if `id -u` isn't 1000)
+  user: "${UID:-1000}:${GID:-1000}"
   volumes:
-    - app-storage:/app/storage
+    - .:/app
+  # The image's healthcheck probes FrankenPHP, which only runs in the app service
+  healthcheck:
+    disable: true
   depends_on:
-    mysql:
-      condition: service_healthy
-  restart: unless-stopped
+    setup:
+      condition: service_completed_successfully
 
 services:
+  # Runs first on every start: installs the dependencies, migrates and seeds
+  setup:
+    <<: *app
+    command: ["sh", "infra/dev-setup.sh"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailman-setup:
+        condition: service_completed_successfully
+
   app:
     <<: *app
     environment:
-      <<: *app-environment
-      SERVER_NAME: ${APP_DOMAIN:-esac.nl}
-      CADDY_EXTRA_CONFIG: |
-        www.${APP_DOMAIN:-esac.nl} {
-          redir https://${APP_DOMAIN:-esac.nl}{uri} permanent
-        }
-      CADDY_SERVER_EXTRA_DIRECTIVES: |
-        header X-Frame-Options "SAMEORIGIN"
-        header X-Content-Type-Options "nosniff"
+      # Any host, so 127.0.0.1 and your LAN IP work too
+      SERVER_NAME: :80
+      CADDY_GLOBAL_OPTIONS: "auto_https off"
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+    # Xdebug connects to your IDE on your computer
+    extra_hosts:
+      - host.docker.internal:host-gateway
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - app-storage:/app/storage
-      - caddy-data:/data/caddy
-      - caddy-config:/config/caddy
+      - "${FORWARD_HOST:-127.0.0.1}:${APP_PORT:-8000}:80"
+    # Lets `docker compose up --wait` return once the site loads
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsSk --resolve \"$${SERVER_NAME}:443:127.0.0.1\" \"https://$${SERVER_NAME}/up\" > /dev/null"]
-      interval: 30s
-      retries: 3
-      start_period: 30s
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://localhost/up"]
+      start_period: 1m
+      start_interval: 2s
 
+  # Vite dev server: CSS changes apply live, Blade/JS changes reload the page
+  assets:
+    <<: *app
+    command: ["node_modules/.bin/vite"]
+    environment:
+      VITE_PORT: ${VITE_PORT:-5173}
+      VITE_HOST: ${VITE_HOST:-localhost}
+    ports:
+      - "${FORWARD_HOST:-127.0.0.1}:${VITE_PORT:-5173}:5173"
+
+  # Like production's worker, but it picks up code changes
   worker:
     <<: *app
-    # Restarts hourly (compose brings it back) and gives up on a job after 3 tries
-    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
-    # The image's health check probes Caddy, which only runs in the app service; check the database connection instead
-    healthcheck: &artisan-healthcheck
-      test: ["CMD", "php", "artisan", "db:monitor"]
-      interval: 60s
-      retries: 3
-      start_period: 30s
+    command: ["php", "artisan", "queue:listen", "--tries=3"]
+    # Passes the stop signal on, which queue:listen ignores as a container's first process
+    init: true
 
-  scheduler:
-    <<: *app
-    command: ["php", "artisan", "schedule:work"]
-    healthcheck: *artisan-healthcheck
-
+  # Production's database, reachable from your computer
   mysql:
-    image: mysql:9.7
+    extends:
+      file: infra/compose.yaml
+      service: mysql
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"
+    # Creates the test database along with a new volume
+    configs:
+      - source: test-db
+        target: /docker-entrypoint-initdb.d/test-db.sql
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    ports:
+      - "127.0.0.1:${FORWARD_MAILPIT_PORT:-1025}:1025"
+      - "127.0.0.1:${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
+
+  mailman:
+    image: maxking/mailman-core:0.5
+    hostname: mailman
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE}
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    command: --innodb-buffer-pool-size=128M --performance-schema=OFF --max-connections=30
+      MM_HOSTNAME: "0.0.0.0"
+      MAILMAN_REST_USER: ${MAIL_MAN_USERNAME}
+      MAILMAN_REST_PASSWORD: ${MAIL_MAN_PASSWORD}
+    ports:
+      - "127.0.0.1:${FORWARD_MAILMAN_PORT:-8001}:8001"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - mailman-data:/opt/mailman
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
-      interval: 10s
-      retries: 12
-    restart: unless-stopped
+      test: ["CMD", "bash", "-c", "cat < /dev/null > /dev/tcp/localhost/8001"]
+      start_period: 2m
+      start_interval: 2s
+
+  # Creates the mailing lists the member sync expects, if missing
+  mailman-setup:
+    image: curlimages/curl:8.11.1
+    environment:
+      AUTH: ${MAIL_MAN_USERNAME}:${MAIL_MAN_PASSWORD}
+      API: ${MAIL_MAN_URL}
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        curl -sfu "$$AUTH" "$$API/domains/esac.nl" -o /dev/null \
+          || curl -sfu "$$AUTH" "$$API/domains" -d mail_host=esac.nl -o /dev/null
+        for list in alle-leden nieuwsbrief reunist; do
+          curl -sfu "$$AUTH" "$$API/lists/$$list@esac.nl" -o /dev/null \
+            || curl -sfu "$$AUTH" "$$API/lists" -d "fqdn_listname=$$list@esac.nl" -o /dev/null
+        done
+    depends_on:
+      mailman:
+        condition: service_healthy
+
+configs:
+  test-db:
+    content: |
+      CREATE DATABASE IF NOT EXISTS esac_testing;
+      GRANT ALL ON esac_testing.* TO '${DB_USERNAME:?Copy .env.example to .env first}'@'%';
 
 volumes:
-  app-storage:
   mysql-data:
-  caddy-data:
-  caddy-config:
+  mailman-data:
