@@ -12,8 +12,8 @@ permissions:
 
 env:
   HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
-  # Runs a command in the dev app container without the dev entrypoint's setup
-  RUN: docker compose run --rm --no-deps --entrypoint docker-php-entrypoint app
+  # Runs a command in the dev app container
+  RUN: docker compose run --rm --no-deps app
 
 jobs:
   editorconfig:
@@ -32,7 +32,7 @@ jobs:
     - name: Run editorconfig-checker
       run: editorconfig-checker
 
-  # Runs in the same Docker setup as `./dev up`, whose image shares its base with the production image,
+  # Runs in the same Docker setup as development, whose image shares its base with the production image,
   # so the PHP, Node and MySQL versions come from the Dockerfile and compose.yaml alone
   tests:
     name: Build front-end & run tests
@@ -68,7 +68,8 @@ jobs:
       run: |
         $RUN composer install --no-interaction --no-progress
         $RUN php artisan key:generate
-        docker compose run --rm --no-deps assets "npm ci --no-audit --no-fund && npm run build"
+        $RUN npm ci --no-audit --no-fund
+        $RUN npm run build
 
     - name: Run the tests
       run: $RUN env XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover=coverage.xml
@@ -145,7 +146,7 @@ jobs:
         install -m 700 -d ~/.ssh
         echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
         echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-        scp compose.yaml infra/backup.sh "ic@$SSH_HOST:/srv/esac/"
+        scp infra/compose.yaml infra/backup.sh "ic@$SSH_HOST:/srv/esac/"
         ssh "ic@$SSH_HOST" "set -e; cd /srv/esac
           export APP_IMAGE=$IMAGE
           docker compose pull app
