@@ -6,7 +6,8 @@ node_modules
 vendor
 tests
 compose.yaml
-compose.override.yaml
+infra/compose.yaml
+infra/dev-setup.sh
 infra/cloud-init.yaml
 infra/backup.sh
 public/build
