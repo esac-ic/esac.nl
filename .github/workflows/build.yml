@@ -32,7 +32,7 @@ jobs:
     - name: Run editorconfig-checker
       run: editorconfig-checker
 
-  # Runs in the same Docker setup as `./dev up`, whose image shares its base with the production image,
+  # Runs in the same Docker setup as development, whose image shares its base with the production image,
   # so the PHP, Node and MySQL versions come from the Dockerfile and compose.yaml alone
   tests:
     name: Build front-end & run tests

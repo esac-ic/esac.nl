@@ -41,8 +41,8 @@ RUN install-php-extensions xdebug \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # The container runs as your user id (compose.yaml), which has no home and doesn't own
-# /data and /config (used by Caddy, and by tinker through XDG_CONFIG_HOME) or the node_modules volume
-RUN mkdir -p /app/node_modules && chmod -R a+rwX /data /config /app/node_modules
+# /data and /config (used by Caddy, and by tinker through XDG_CONFIG_HOME)
+RUN chmod -R a+rwX /data /config
 ENV HOME=/tmp
 
 FROM base AS production
