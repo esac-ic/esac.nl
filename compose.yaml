@@ -36,8 +36,6 @@ services:
       # Any host, so 127.0.0.1 and your LAN IP work too
       SERVER_NAME: :80
       CADDY_GLOBAL_OPTIONS: "auto_https off"
-      # Plain http, so browsers keep the session cookie on a LAN IP too (localhost is exempt)
-      SESSION_SECURE_COOKIE: "false"
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
     # Xdebug connects to your IDE on your computer
     extra_hosts:
@@ -46,7 +44,7 @@ services:
       - "${FORWARD_HOST:-127.0.0.1}:${APP_PORT:-8000}:80"
     # Lets `docker compose up --wait` return once the site loads
     healthcheck:
-      test: ["CMD", "curl", "-fso", "/dev/null", "http://localhost/login"]
+      test: ["CMD", "curl", "-fso", "/dev/null", "http://localhost/up"]
       start_period: 1m
       start_interval: 2s
 
@@ -59,6 +57,13 @@ services:
       VITE_HOST: ${VITE_HOST:-localhost}
     ports:
       - "${FORWARD_HOST:-127.0.0.1}:${VITE_PORT:-5173}:5173"
+
+  # Like production's worker, but it picks up code changes
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:listen", "--tries=3"]
+    # Passes the stop signal on, which queue:listen ignores as a container's first process
+    init: true
 
   # Production's database, reachable from your computer
   mysql:
