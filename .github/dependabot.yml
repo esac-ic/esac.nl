@@ -25,7 +25,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "docker-compose"
-    directory: "/"
+    directories: ["/", "/infra"]
     schedule:
       interval: "weekly"
     cooldown:
