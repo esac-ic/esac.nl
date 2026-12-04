@@ -21,7 +21,7 @@
         <div class="col-md-6">
             <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
                 <a href="{{url('reimbursement/create')}}" class="btn btn-primary">
-                    <span title="{{'New user'}}" class="ion-plus" aria-hidden="true"></span>
+                    <span title="{{'New reimbursement'}}" class="ion-plus" aria-hidden="true"></span>
                     {{'New reimbursement'}}
                 </a>
             </div>

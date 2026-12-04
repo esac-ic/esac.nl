@@ -30,9 +30,13 @@
 
         <div class="col-md-6">
             <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
-                <a href="{{url('/reimbursement/'.$reimbursement->id . '/edit' )}}" class="btn btn-primary">
-                    <em class="ion-edit"></em> {{'Edit'}}
-                </a>
+                @if(($reimbursement->status == \App\Enums\ReimbursementStatus::DRAFT) 
+                    or (\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator'))))
+                    <a href="{{url('/reimbursement/'.$reimbursement->id . '/edit' )}}" class="btn btn-primary">
+                        <em class="ion-edit"></em> {{'Edit'}}
+                    </a>
+                @endif
+
                 @if(app('request')->input('back') != 'false')
                     <a href="{{url('/reimbursement/')}}" class="btn btn-primary">
                         <em class="ion-android-arrow-back"></em> {{'Back'}}
@@ -57,8 +61,54 @@
         </div>
     </div>
     <div class="card mt-4">
-        <div class="card-header">
-            <h3>{{'Reimbursement information'}}</h3>
+        <div class="card-header row mb-3">
+        <div class="col-md-6">
+            <h3>{{'Reimbursement Information'}}</h3>
+        </div> 
+
+        @if(($reimbursement->status == \App\Enums\ReimbursementStatus::DRAFT))          
+        <div class="col-md-6">
+            <div class="float-md-right">
+                <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
+                <a href="{{ route("reimbursement.submit", $reimbursement) }}" class="btn btn-primary">
+                    <span title="{{'Submit draft'}}" class="ion-android-send" aria-hidden="true"></span>
+                    {{'Submit draft'}}
+                </a>
+                </div>
+            </div>
+        </div>
+        @endif
+        
+        @if(($reimbursement->status == \App\Enums\ReimbursementStatus::REJECTED))          
+        <div class="col-md-6">
+            <div class="float-md-right">
+                <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
+                <a href="{{ route("reimbursement.revise", $reimbursement) }}" class="btn btn-primary">
+                    <span title="{{'Revise'}}" class="ion-edit" aria-hidden="true"></span>
+                    {{'Revise'}}
+                </a>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if(($reimbursement->status == \App\Enums\ReimbursementStatus::PENDING) and (\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator'))))          
+        <div class="col-md-6">
+            <div class="float-md-right">
+                <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
+                <a href="{{ route("reimbursement.accept", $reimbursement) }}" class="btn btn-primary">
+                    <span title="{{'Accept'}}" class="ion-checkmark" aria-hidden="true"></span>
+                    {{'Accept'}}
+                </a>
+                <a href="{{ route("reimbursement.reject", $reimbursement) }}" class="btn btn-danger">
+                    <span title="{{'Reject'}}" class="ion-close" aria-hidden="true"></span>
+                    {{'Reject'}}
+                </a>
+                </div>
+            </div>
+        </div>
+        @endif
+
         </div>
         <div class="card-body">
             <table class="table table-striped" style="width:100%">
@@ -95,23 +145,35 @@
     </div>
 
     <div class="card mt-4">
-        <div class="card-header">
+        <div class="card-header row mb-3">
+        <div class="col-md-6">
             <h3>{{'Items Bought'}}</h3>
+        </div>            
+        <div class="col-md-6">
+            <div class="float-md-right">
+                <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
+                <a href="{{url('reimbursementItem/create')}}" class="btn btn-primary">
+                    <span title="{{'New item'}}" class="ion-plus" aria-hidden="true"></span>
+                    {{'New Item'}}
+                </a>
+                </div>
+            </div>
+        </div>
         </div>
         <div class="card-body">
            <table id="reimbursement_items" class="table table-striped dt-responsive nowrap" style="width:100%">
-        <thead>
-        <tr>
-            <th>{{'Item'}}</th>
-            <th>{{'Amount'}}</th>
-            <th>{{'Paid by'}}</th>
-            <th>{{'ESAC card'}}</th>
-            <th>{{'Edit'}}</th>
-        </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
+                <thead>
+                <tr>
+                    <th>{{'Item'}}</th>
+                    <th>{{'Amount'}}</th>
+                    <th>{{'Paid by'}}</th>
+                    <th>{{'ESAC card'}}</th>
+                    <th>{{'Edit'}}</th>
+                </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
         </div>
     </div>
 

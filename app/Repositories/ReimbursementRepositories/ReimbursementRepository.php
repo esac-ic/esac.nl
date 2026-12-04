@@ -6,6 +6,7 @@ use App\Models\Reimbursement\Reimbursement;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Repositories\IRepository;
+use Carbon\Carbon;
 
 class ReimbursementRepository implements IRepository
 {
@@ -16,11 +17,12 @@ class ReimbursementRepository implements IRepository
         $reimbursement->title = $data['title'];
         $reimbursement->text = $data['text'];
         $reimbursement->type = $data['type'];
-        $reimbursement->status = $data['status'];
-        $reimbursement->reimbursement_id = $data['reimbursement_id'];
+        $reimbursement->status = 'Draft';
 
         $reimbursement->createdOn = Carbon::now();
         $reimbursement->createdBy = Auth::user()->id;
+
+        $reimbursement->save();
 
         return $reimbursement;
     }

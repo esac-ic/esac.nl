@@ -107,6 +107,10 @@ Route::get('/management/settings', 'SettingsController@index');
 Route::put('/management/settings', 'SettingsController@update');
 Route::get('/management/settings/edit', 'SettingsController@edit');
 
-//receipt routes
+//reimbursement routes
+Route::get('/reimbursement/{reimbursement}/accept', 'ReimbursementController@accept')->name('reimbursement.accept');
+Route::get('/reimbursement/{reimbursement}/reject', 'ReimbursementController@reject')->name('reimbursement.reject');
+Route::get('/reimbursement/{reimbursement}/submit', 'ReimbursementController@submit')->name('reimbursement.submit');
+Route::get('/reimbursement/{reimbursement}/revise', 'ReimbursementController@revise')->name('reimbursement.revise');
 Route::delete('/receipt/{receipt}', 'ReimbursementController@destroyReceipt')->name('receipt.destroyReceipt');
 Route::post('/receipt/{reimbursement}', 'ReimbursementController@createReceipt')->name('receipt.createReceipt');
