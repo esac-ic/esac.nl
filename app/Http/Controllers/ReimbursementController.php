@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reimbursement\Reimbursement;
+use App\Models\Reimbursement\ReimbursementItem;
 use App\Models\Reimbursement\ReimbursementReceipt;
 use App\Enums\ReimbursementStatus;
 use App\Enums\ReimbursementType;
 use Illuminate\Validation\Rule;
 use App\Repositories\ReimbursementRepositories\ReimbursementRepository;
+use App\Repositories\ReimbursementRepositories\ReimbursementItemRepository;
 use App\Repositories\ReimbursementRepositories\ReimbursementReceiptRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -18,13 +21,22 @@ use Illuminate\Support\Facades\Config;
 class ReimbursementController extends Controller
 {
     private ReimbursementRepository $_reimbursementRepository;
+    private ReimbursementItemRepository $_reimbursementItemRepository;
     private ReimbursementReceiptRepository $_reimbursementReceiptRepository;
+    private UserRepository $_userRepository;
 
-    public function __construct(ReimbursementRepository $reimbursementRepository, ReimbursementReceiptRepository $reimbursementReceiptRepository) {
+    public function __construct(
+        ReimbursementRepository $reimbursementRepository, 
+        ReimbursementItemRepository $reimbursementItemRepository, 
+        ReimbursementReceiptRepository $reimbursementReceiptRepository, 
+        UserRepository $userRepository
+    ) {
         $this->middleware('auth');
 
         $this->_reimbursementRepository = $reimbursementRepository;
+        $this->_reimbursementItemRepository = $reimbursementItemRepository;
         $this->_reimbursementReceiptRepository = $reimbursementReceiptRepository;
+        $this->_userRepository = $userRepository;
     }
 
     public function index()
@@ -32,7 +44,12 @@ class ReimbursementController extends Controller
         return view('beheer.reimbursement.index');
     }
 
-    public function create(Reimbursement $reimbursement)
+    public function edit(Reimbursement $reimbursement)
+    {
+        return $this->renderCreateEditView($reimbursement, 'PATCH');
+    }
+
+    public function create()
     {
         return $this->renderCreateEditView(null, 'POST');
     }
@@ -43,6 +60,28 @@ class ReimbursementController extends Controller
         return view('beheer.reimbursement.create_edit', compact(['method','reimbursement', 'url']));
     }
 
+    public function editItem(Reimbursement $reimbursement, ReimbursementItem $reimbursementItem)
+    {
+        return $this->renderCreateEditItemView($reimbursement, $reimbursementItem, 'PATCH');
+    }
+
+    public function createItem(Reimbursement $reimbursement)
+    {
+        return $this->renderCreateEditItemView($reimbursement, null, 'POST');
+    }
+
+    private function renderCreateEditItemView($reimbursement, $reimbursementItem, $method)
+    {
+        $users = [];
+        foreach ($this->_userRepository->getCurrentUsers(array('id', 'firstname', 'preposition', 'lastname')) as $user) {
+            $users[$user->id] = $user->getName();
+        }
+        asort($users);
+
+        $url = "/reimbursement/". $reimbursement->id . "/item" . ($reimbursementItem == null ? "" : "/" . $reimbursementItem->id);
+        return view('beheer.reimbursement.create_edit_item', compact(['method', 'reimbursement','reimbursementItem', 'url', 'users']));
+    }
+
     public function store(Request $request)
     {
         $this->validateInput($request);
@@ -51,14 +90,17 @@ class ReimbursementController extends Controller
         return redirect('/reimbursement/'.$reimbursement->id);
     }
 
+    public function storeItem(Request $request, Reimbursement $reimbursement)
+    {
+        $this->validateItem($request);
+        $reimbursementItem = $this->_reimbursementItemRepository->create($request->all());
+        Session::flash("message", 'Reimbursement added');
+        return redirect('/reimbursement/'.$reimbursementItem->reimbursement_id);
+    }
+
     public function show(Reimbursement $reimbursement)
     {
         return view('beheer.reimbursement.show', compact('reimbursement'));
-    }
-
-    public function edit(Reimbursement $reimbursement)
-    {
-        return $this->renderCreateEditView($reimbursement, 'PATCH');
     }
     
     public function update(Request $request, Reimbursement $reimbursement)
@@ -67,6 +109,15 @@ class ReimbursementController extends Controller
         $this->_reimbursementRepository->update($reimbursement->id, $request->all());
         Session::flash("message", 'Reimbursement edited');
         return redirect('/reimbursement/'.$reimbursement->id);
+    }
+
+    public function updateItem(Request $request, Reimbursement $reimbursement, ReimbursementItem $reimbursementItem)
+    {
+        $this->validateItem($request);
+        // $reimbursementItem = $this->_reimbursementItemRepository->find($reimbursementItem)->get();
+        $this->_reimbursementItemRepository->update($reimbursementItem->id, $request->all());
+        Session::flash("message", 'Reimbursement edited');
+        return redirect('/reimbursement/'.$reimbursementItem->reimbursement_id);
     }
     
     public function accept(Reimbursement $reimbursement)
@@ -166,6 +217,16 @@ class ReimbursementController extends Controller
                 'required',
                 'max:255',
             ]
+        ]);
+    }
+
+    private function validateItem(Request $request)
+    {
+        $this->validate($request, [
+            'item' => 'required|max:255',
+            'amount' => 'required|numeric',
+            'paidBy' => 'required|integer',
+            'esacpas' => 'boolean'
         ]);
     }
 

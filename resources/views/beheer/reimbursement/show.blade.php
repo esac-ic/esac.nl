@@ -152,7 +152,7 @@
         <div class="col-md-6">
             <div class="float-md-right">
                 <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
-                <a href="{{url('reimbursementItem/create')}}" class="btn btn-primary">
+                <a href="{{url('reimbursement/'.$reimbursement->id.'/item/create')}}" class="btn btn-primary">
                     <span title="{{'New item'}}" class="ion-plus" aria-hidden="true"></span>
                     {{'New Item'}}
                 </a>
@@ -259,7 +259,7 @@
 
         function getReimbursementActions(data) {
             let actions = "";
-            actions += '<a class="mr-1 ml-1" href="{{url('reimbursement')}}/' + data.id + '/edit"><span title="{{'Edit event'}}" class="ion-edit font-size-120 icon" aria-hidden="true"></span></a>';
+            actions += '<a class="mr-1 ml-1" href="{{url('reimbursement')}}/' + data.reimbursement_id + '/item/' + data.id + '/edit"><span title="{{'Edit event'}}" class="ion-edit font-size-120 icon" aria-hidden="true"></span></a>';
             return actions;
         }
     </script>

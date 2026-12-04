@@ -112,5 +112,11 @@ Route::get('/reimbursement/{reimbursement}/accept', 'ReimbursementController@acc
 Route::get('/reimbursement/{reimbursement}/reject', 'ReimbursementController@reject')->name('reimbursement.reject');
 Route::get('/reimbursement/{reimbursement}/submit', 'ReimbursementController@submit')->name('reimbursement.submit');
 Route::get('/reimbursement/{reimbursement}/revise', 'ReimbursementController@revise')->name('reimbursement.revise');
+
+Route::get('/reimbursement/{reimbursement}/item/create', 'ReimbursementController@createItem')->name('reimbursement.createItem');
+Route::get('/reimbursement/{reimbursement}/item/{reimbursementItem}/edit', 'ReimbursementController@editItem')->name('reimbursement.editItem');
+Route::post('/reimbursement/{reimbursement}/item', 'ReimbursementController@storeItem')->name('reimbursement.storeItem');
+Route::patch('/reimbursement/{reimbursement}/item/{reimbursementItem}', 'ReimbursementController@updateItem')->name('reimbursement.updateItem');
+
 Route::delete('/receipt/{receipt}', 'ReimbursementController@destroyReceipt')->name('receipt.destroyReceipt');
 Route::post('/receipt/{reimbursement}', 'ReimbursementController@createReceipt')->name('receipt.createReceipt');

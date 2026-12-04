@@ -2,6 +2,7 @@
 
 namespace App\Repositories\ReimbursementRepositories;
 
+use App\Models\Reimbursement\Reimbursement;
 use App\Models\Reimbursement\ReimbursementItem;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -12,25 +13,26 @@ class ReimbursementItemRepository implements IRepository
 {
     public function create(array $data)
     {
-        $receipt = new ReimbursementItem($data);
-        $receipt->save();
+        $reimbursementItem = new ReimbursementItem($data);
+        $reimbursementItem->reimbursement_id = $data['reimbursement_id'];
+        $reimbursementItem->save();
 
-        return $receipt;
+        return $reimbursementItem;
     }
 
     public function update($id, array $data)
     {
-        $receipt = $this->find($id);
-        $receipt->update($data);
-        $receipt->save();
+        $reimbursementItem = $this->find($id);
+        $reimbursementItem->update($data);
+        $reimbursementItem->save();
 
-        return $receipt;
+        return $reimbursementItem;
     }
 
     public function delete($id)
     {
-        $receipt = $this->find($id);
-        $receipt->delete();
+        $reimbursementItem = $this->find($id);
+        $reimbursementItem->delete();
     }
 
     public function find($id, $columns = array('*'))
@@ -40,7 +42,7 @@ class ReimbursementItemRepository implements IRepository
 
     public function findBy($field, $value, $columns = array('*'))
     {
-        return ReimbursementItem::where($field, '=', $value)->get($columns);
+        return ReimbursementItem::where($field, '=', $value)->first($columns);
     }
 
     public function all($columns = array('*'))

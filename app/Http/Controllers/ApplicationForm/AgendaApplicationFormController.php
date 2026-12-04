@@ -55,7 +55,7 @@ class AgendaApplicationFormController extends Controller
             array_push($registeredUsers, $registeredUser->user_id);
         }
 
-        foreach ($userRepository->getCurrentUsers(array('id', 'firstname', 'lastname')) as $user) {
+        foreach ($userRepository->getCurrentUsers(array('id', 'firstname', 'preposition', 'lastname')) as $user) {
             if (!in_array($user->id, $registeredUsers)) {
                 $users[$user->id] = $user->getName();
             }

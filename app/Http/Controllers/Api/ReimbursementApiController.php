@@ -70,6 +70,7 @@ class ReimbursementApiController extends Controller
                     'esacpas' => $reimbursementItem->esacpas,
                     'paidBy' => User::find($reimbursementItem->paidBy)?->getName(),
                     'image_url' => $reimbursementItem->image_url,
+                    'reimbursement_id' => $reimbursementItem->reimbursement_id,
                 ];
             });
 
