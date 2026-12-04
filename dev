@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs a command in the app container: `./dev composer test`, `./dev php artisan migrate`, `./dev bash`
+exec docker compose exec app "$@"
