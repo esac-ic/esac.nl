@@ -34,14 +34,14 @@ On WSL you have 2 places where you can store/edit files:
  - **Windows Mounted**: Files in /mnt/c are files on you windows computer, reading these is slow because it accesses them using a local network. Try to not use this when not necessary. 
 </details>
 
-`compose.override.yaml` works on top of `compose.yaml`, it only uses the override when run locally and not in github actions. 
+`compose.yaml` is this development setup, and the tests in GitHub Actions run in it too. Production uses `infra/compose.yaml`, which also defines the database for both.
 
 1. Clone the project repository and cd into it
     ```
     git clone https://github.com/esac-ic/esac.nl.git
     cd esac.nl
     ```
-2. Copy `.env.example` to `.env`.
+2. Copy `.env.example` to `.env`. On Linux, add `UID` and `GID` to it if `id -u` isn't 1000.
     ```
     cp .env.example .env
     ```
@@ -52,7 +52,7 @@ On WSL you have 2 places where you can store/edit files:
 4. Visit http://localhost:8000 and log in with `test@esac.nl` / `test`
 
 > [!WARNING]
-> Used the Docker setup before? Run this once, otherwise `./dev up` keeps waiting on files the old setup created as root, and `./dev test` can't reach its database. It deletes your local database; `./dev up` seeds a fresh one.
+> Used the Docker setup before? Run this once, otherwise `./dev up` fails on files the old setup created as root, and `./dev test` can't reach its database. It deletes your local database; `./dev up` seeds a fresh one.
 > ```
 > docker compose down -v --remove-orphans
 > docker volume rm esac_sail-mailman
