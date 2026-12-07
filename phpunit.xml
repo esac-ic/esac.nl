@@ -13,6 +13,7 @@
     <env name="QUEUE_DRIVER" value="sync"/>
     <env name="DB_CONNECTION" value="mysql"/>
     <env name="DB_DATABASE" value="esac_testing" force="true"/>
+    <env name="DB_HOST" value="mysql-test"/>
     <env name="QUEUE_DRIVER" value="sync"/>
     <env name="MAIL_MAN_DOMAIN" value="@esac.nl" />
   </php>
