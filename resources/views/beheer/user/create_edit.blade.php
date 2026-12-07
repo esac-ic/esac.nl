@@ -150,9 +150,23 @@
     </div>
     <div class="card mt-4">
         <div class="card-header">
-            <h3>{{'Emergency info'}}</h3>
+            <h3>{{'Emergency contact'}}</h3>
         </div>
         <div class="card-body">
+            <div class="form-row">
+                <div class="form-group col-md-8">
+                    {!! Form::label('emergencyname', 'Contact name') !!}
+                    {!! Form::text('emergencyname', $user?->emergencyname, ['class' => 'form-control']) !!}
+                </div>
+                <div class="form-group col-md-4">
+                    {!! Form::label('emergencyrelation', 'Relationship') !!}
+                    {!! Form::text('emergencyrelation', $user?->emergencyrelation, ['class' => 'form-control', 'placeholder' => 'e.g. father, mother, partner, friend']) !!}
+                </div>
+            </div>
+            <div class="form-group">
+                {!! Form::label('emergencyNumber', 'Emergency phone number') !!}
+                {!! Form::text('emergencyNumber', ($user != null) ? $user->emergencyNumber : "", ['class' => 'form-control','required' => 'required']) !!}
+            </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
                     {!! Form::label('emergencystreet', 'Emergency address street') !!}
@@ -175,24 +189,6 @@
                 <div class="form-group col-md-4">
                     {!! Form::label('emergencycountry', 'Emergency country') !!}
                     {!! Form::select('emergencycountry',trans("countries"), ($user != null) ? $user->emergencycountry : "NL", ['class' => 'form-control','required' => 'required']) !!}
-                </div>
-            </div>
-            <div class="form-group">
-                {!! Form::label('emergencyNumber', 'Emergency phone number') !!}
-                {!! Form::text('emergencyNumber', ($user != null) ? $user->emergencyNumber : "", ['class' => 'form-control','required' => 'required']) !!}
-            </div>
-            <div class="form-row">
-                <div class="form-group col-md-4">
-                    {!! Form::label('emergencyfirstname', 'Emergency contact first name') !!}
-                    {!! Form::text('emergencyfirstname', ($user != null) ? $user->emergencyfirstname : "", ['class' => 'form-control']) !!}
-                </div>
-                <div class="form-group col-md-4">
-                    {!! Form::label('emergencylastname', 'Emergency contact last name') !!}
-                    {!! Form::text('emergencylastname', ($user != null) ? $user->emergencylastname : "", ['class' => 'form-control']) !!}
-                </div>
-                <div class="form-group col-md-4">
-                    {!! Form::label('emergencyrelation', 'Relation to emergency contact') !!}
-                    {!! Form::select('emergencyrelation', \App\Enums\EmergencyRelation::labels(), ($user != null) ? $user->emergencyrelation->value : "", ['class' => 'form-control']) !!}
                 </div>
             </div>
         </div>

@@ -12,9 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('emergencyfirstname')->after('emergencycountry')->nullable();
-            $table->string('emergencylastname')->after('emergencyfirstname')->nullable();
-            $table->string('emergencyrelation')->after('emergencylastname')->nullable();
+            $table->string('emergencyname')->after('emergencycountry')->nullable();
+            $table->string('emergencyrelation')->after('emergencyname')->nullable();
         });
     }
 
@@ -24,8 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('emergencyfirstname');
-            $table->dropColumn('emergencylastname');
+            $table->dropColumn('emergencyname');
             $table->dropColumn('emergencyrelation');
         });
     }

@@ -17,6 +17,8 @@ return [
         'privacy_policy' => 'Privacy Policy',
         'termsconditions' => 'Terms and Conditions',
         'incasso' => 'Automatic Collection',
+        'emergencyname' => 'contact name',
+        'emergencyrelation' => 'relationship',
     ],
     'custom' => [
         'amount_of_formrows' => [
