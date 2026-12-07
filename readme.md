@@ -52,7 +52,7 @@ On WSL you have 2 places where you can store/edit files:
 4. Visit http://localhost:8000 and log in with `test@esac.nl` / `test`
 
 > [!WARNING]
-> Used the Docker setup before? Run this once, otherwise the start fails on files the old setup created as root, and the tests can't reach their database. It deletes your local database; the next start seeds a fresh one.
+> Used the Docker setup before? Run this once, otherwise the start fails on files the old setup created as root. It deletes your local database; the next start seeds a fresh one.
 > ```
 > docker compose down -v --remove-orphans
 > docker volume rm esac_sail-mailman
@@ -71,7 +71,7 @@ To step-debug with Xdebug, set `XDEBUG_MODE=debug` in `.env` and start it again.
 To view on other devices, set `FORWARD_HOST=0.0.0.0` and `VITE_HOST` to your computer's LAN IP (e.g. `192.168.1.10`) in `.env`, start it again and browse to `http://<that IP>:8000`. Without them, the ports only listen on your own computer.
 
 #### Running tests
-Tests run against their own `esac_testing` database
+Tests run against their own database, which is kept in memory
 ```
 ./dev composer test
 ```

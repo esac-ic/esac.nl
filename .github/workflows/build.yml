@@ -61,8 +61,8 @@ jobs:
         cache-from: type=gha,scope=dev
         cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,scope=dev,mode=max' || '' }}
 
-    - name: Start MySQL
-      run: docker compose up --detach --wait mysql
+    - name: Start the test database
+      run: docker compose up --detach --wait mysql-test
 
     - name: Install the dependencies
       run: |
