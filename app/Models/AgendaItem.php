@@ -5,15 +5,13 @@ namespace App\Models;
 use App\Models\ApplicationForm\ApplicationForm;
 use App\Models\ApplicationForm\ApplicationResponse;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AgendaItem extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'title',
         'text',
@@ -24,12 +22,41 @@ class AgendaItem extends Model
         'image_url',
         'category',
         'climbing_activity',
-        'hidden',
     ];
 
     protected $casts = [
         'climbing_activity' => 'boolean',
+        'published_at' => 'datetime',
     ];
+
+    /**
+     * Events the public can see: published, and the publish date has passed.
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('published_at', '<=', Carbon::now());
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null && $this->published_at <= Carbon::now();
+    }
+
+    /**
+     * The publish date as admins enter and read it: in Dutch time.
+     */
+    public function publishDate(): ?string
+    {
+        return $this->published_at?->timezone('Europe/Amsterdam')->format('d-m-Y H:i');
+    }
+
+    /**
+     * Everyone sees a published event; event managers also see the hidden ones.
+     */
+    public function isVisibleTo(?User $user): bool
+    {
+        return $this->isPublished() || $user?->can('manage-events');
+    }
 
     public function getApplicationForm(): HasOne
     {

@@ -42,7 +42,7 @@ class UpdateAgendaItemTest extends TestCase
     /** @test */
     public function UpdateAgendaItemTest()
     {
-        $agendaItem = AgendaItem::factory()->create();
+        $agendaItem = factory(AgendaItem::class)->create();
         $agendaItemCategory = factory(AgendaItemCategory::class)->create();
 
         $body = [
@@ -55,6 +55,7 @@ class UpdateAgendaItemTest extends TestCase
             'subscription_endDate' => Carbon::now()->addDays(2),
             'endDate' => Carbon::now()->addDays(3),
             'startDate' => Carbon::now()->addDays(1),
+            'published_at' => '01-07-2027 12:00',
         ];
 
         $response = $this->patch($this->url . "/" . $agendaItem->id, $body);
@@ -66,5 +67,11 @@ class UpdateAgendaItemTest extends TestCase
         $this->assertEquals($body['text'], $agendaItem->text);
         $this->assertEquals($body['title'], $agendaItem->title);
         $this->assertEquals($body['category'], $agendaItem->agendaItemCategory->id);
+        // Entered in Dutch summer time, stored in UTC
+        $this->assertEquals('2027-07-01 10:00:00', $agendaItem->getRawOriginal('published_at'));
+
+        // A cleared publish date hides the event
+        $this->patch($this->url . "/" . $agendaItem->id, [...$body, 'published_at' => ''])->assertStatus(302);
+        $this->assertNull($agendaItem->refresh()->published_at);
     }
 }

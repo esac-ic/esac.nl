@@ -39,7 +39,7 @@ class DeleteAgendaItemTest extends TestCase
     /** @test */
     public function DeleteAgendaItem()
     {
-        $agendaItem = AgendaItem::factory()->not_hidden()->create();
+        $agendaItem = factory(AgendaItem::class)->create();
 
         $response = $this->delete($this->url . '/' . $agendaItem->id);
 

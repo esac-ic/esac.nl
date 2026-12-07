@@ -32,14 +32,13 @@ class AgendaItemSeeder extends Seeder
         $agendaItem->startDate = Carbon::now()->addDays(12)->addHours(12);
         $agendaItem->endDate = Carbon::now()->addDays(12)->addHours(15);
         $agendaItem->subscription_endDate = Carbon::now()->addDays(2)->addHours(15);
-        $agendaItem->title = 'This item should be hidden';
+        $agendaItem->title = 'Climbing Neoliet North';
         $agendaItem->text = 'Climbing at Neoliet North text';
         $agendaItem->shortDescription = 'Climbing at Neoliet North';
         $agendaItem->image_url = "";
-        $agendaItem->createdBy = 2;
+        $agendaItem->createdBy = 1;
         $agendaItem->category = 1;
         $agendaItem->application_form_id = 2;
-        $agendaItem->hidden = 5;
         $agendaItem->save();
 
         $agendaItem = new AgendaItem();
@@ -159,5 +158,6 @@ class AgendaItemSeeder extends Seeder
         $agendaItem->application_form_id = 2;
         $agendaItem->save();
 
+        AgendaItem::query()->update(['published_at' => Carbon::now()]);
     }
 }

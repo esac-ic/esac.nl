@@ -35,7 +35,7 @@
 @push('scripts')
 @vite(['resources/assets/js/vendor/moment.js', 'resources/assets/js/vendor/tempusdominus.js'])
 <script type="module">
-    $('#startDateBox, #endDateBox, #subscription_endDateBox').datetimepicker({
+    const pickerOptions = {
         locale: 'nl',
         icons: {
             time: 'ion-clock',
@@ -48,7 +48,10 @@
             clear: 'ion-trash-a',
             close: 'ion-close'
         }
-    });
+    };
+    $('#startDateBox, #endDateBox, #subscription_endDateBox').datetimepicker(pickerOptions);
+    // An empty publish date keeps the event hidden, so the picker can be cleared and doesn't fill in the current time
+    $('#published_atBox').datetimepicker({...pickerOptions, useCurrent: false, buttons: {showClear: true}});
 
     $(function () {
         $('#startDateBox').datetimepicker();

@@ -29,7 +29,7 @@ class AgendaItemRepository implements IRepository
         $agendaItem->image_url = "";
         $agendaItem->createdBy = Auth::user()->id;
         $agendaItem->climbing_activity = array_key_exists('climbing_activity', $data);
-        $agendaItem->hidden = array_key_exists('hidden', $data) ? $data['hidden'] : 0;
+        $agendaItem->published_at = $data['published_at'];
         $agendaItem->save();
 
         return $agendaItem;
@@ -57,7 +57,7 @@ class AgendaItemRepository implements IRepository
         }
 
         $agendaItem->climbing_activity = array_key_exists('climbing_activity', $data);
-        $agendaItem->hidden = array_key_exists('hidden', $data) ? $data['hidden'] : 0;
+        $agendaItem->published_at = $data['published_at'];
         $agendaItem->save();
 
         return $agendaItem;
@@ -92,6 +92,8 @@ class AgendaItemRepository implements IRepository
     {
         $newAgendaItem = $agendaItem->replicate();
         $newAgendaItem->createdBy = Auth::user()->id;
+        // A copy is a draft: it stays hidden until it gets a publish date
+        $newAgendaItem->published_at = null;
         $newAgendaItem->save();
 
         if ($agendaItem->image_url !== null && $agendaItem->image_url !== "") {
@@ -109,22 +111,8 @@ class AgendaItemRepository implements IRepository
     {
         return AgendaItem::query()
             ->with('getApplicationFormResponses')
-            ->whereDate('startDate', '>=', Carbon::now('Europe/Amsterdam'))
-            ->where(function ($query) {
-                $query->where('hidden', 0)
-                ->orWhere(function ($query2) {
-                    $query2->where('hidden', 1)->where('startDate', '<=', Carbon::now('Europe/Amsterdam')->addWeeks(1));
-                })
-                ->orWhere(function ($query2) {
-                    $query2->where('hidden', 2)->where('startDate', '<=', Carbon::now('Europe/Amsterdam')->addWeeks(2));
-                })
-                ->orWhere(function ($query2) {
-                    $query2->where('hidden', 3)->where('startDate', '<=', Carbon::now('Europe/Amsterdam')->addWeeks(3));
-                })
-                ->orWhere(function ($query2) {
-                    $query2->where('hidden', 4)->where('startDate', '<=', Carbon::now('Europe/Amsterdam')->addWeeks(4));
-                });
-            })
+            ->whereDate('startDate', '>=', Carbon::now())
+            ->published()
             ->orderBy('startDate', 'ASC')
             ->take($limit)
             ->get();

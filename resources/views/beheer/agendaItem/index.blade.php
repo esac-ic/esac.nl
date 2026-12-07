@@ -46,7 +46,6 @@
     <table id="agenda-items" class="table table-striped dt-responsive nowrap" style="width:100%">
         <thead>
         <tr>
-            <th>{{''}}</th>
             <th>{{'Title'}}</th>
             <th>{{'Start date'}}</th>
             <th>{{'End date'}}</th>
@@ -86,26 +85,21 @@
         });
 
         let agendaTable = $('#agenda-items').DataTable({
-            "order": [[2, "asc"]],
+            "order": [[1, "asc"]],
             "ajax": {
                 'url': getUrl(),
                 "dataSrc": "agendaItems"
             },
             columnDefs: [
+                {type: 'de_datetime', targets: 1},
                 {type: 'de_datetime', targets: 2},
-                {type: 'de_datetime', targets: 3},
-                {width: '15%', targets: 4},
-                {width: '3%', targets: 0},
-                {orderable: false, targets: 0},
-                {orderable: false, targets: 4},
             ],
             "columns": [
                 {
                     "data": function (data) {
-                        return getHidden(data);
+                        return getTitle(data);
                     }
                 },
-                {"data": "title"},
                 {
                     "data": function (data) {
                         return formatDate(data.full_startDate);
@@ -144,26 +138,12 @@
             return actions;
         }
 
-        // Helper for getHidden
-        function addDays(date, days) {
-            var result = new Date(date);
-            result.setDate(result.getDate() + days);
-            return result;
-        }
-
-        function getHidden(data) {
-            let hidden = false;
-            var now = new Date()
-            var startDate = moment(data.full_startDate)
-
-            if (data.hidden == 5) hidden = true;
-            else if (data.hidden == 1 && startDate > addDays(now, 7)) hidden = true;
-            else if (data.hidden == 2 && startDate > addDays(now, 14)) hidden = true;
-            else if (data.hidden == 3 && startDate > addDays(now, 21)) hidden = true;
-            else if (data.hidden == 4 && startDate > addDays(now, 28)) hidden = true;
-
-            if (hidden) return '<a><span title="{{'Event hidden'}}" class="ion-eye-disabled font-size-120 icon" aria-hidden="true"></span></a>';
-            else return "";
+        function getTitle(data) {
+            if (data.published) {
+                return data.title;
+            }
+            let hidden = data.published_at ? '{{'Hidden until'}} ' + data.published_at : '{{'Hidden'}}';
+            return data.title + ' <span title="' + hidden + '" class="ion-eye-disabled text-muted ml-1" aria-label="' + hidden + '"></span>';
         }
 
         function getUrl() {
@@ -172,7 +152,7 @@
             if (datePicker.val() != "") {
                 params += "&startDate=" + datePicker.val();
             }
-            params += "&beheer=true"
+            params += "&include_unpublished=1";
 
             return "{{url("api/agenda")}}?" + params;
         }

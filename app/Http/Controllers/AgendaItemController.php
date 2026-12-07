@@ -22,7 +22,7 @@ class AgendaItemController extends Controller
         ApplicationFormRepository $applicationFormRepository
     ) {
         $this->middleware('auth');
-        $this->middleware('authorize:' . config('constants.Content_administrator') . ',' . config('constants.Activity_administrator'));
+        $this->middleware('can:manage-events');
 
         $this->_agendaItemRepository = $agendaItemRepository;
         $this->_agendaItemCategoryRepository = $agendaItemCategoryRepository;
@@ -43,7 +43,7 @@ class AgendaItemController extends Controller
     public function store(Request $request)
     {
         $this->validateInput($request);
-        $agendaItem = $this->_agendaItemRepository->create($request->all());
+        $agendaItem = $this->_agendaItemRepository->create($this->formData($request));
         $this->handleImage($request, $agendaItem);
         Session::flash("message", 'Event added');
         return redirect('/agendaItems');
@@ -63,7 +63,7 @@ class AgendaItemController extends Controller
     public function update(Request $request, AgendaItem $agendaItem)
     {
         $this->validateInput($request);
-        $this->_agendaItemRepository->update($agendaItem->id, $request->all());
+        $this->_agendaItemRepository->update($agendaItem->id, $this->formData($request));
         $this->handleImage($request, $agendaItem);
         Session::flash("message", 'Event edited');
         return redirect('/agendaItems');
@@ -93,7 +93,16 @@ class AgendaItemController extends Controller
             'applicationForm' => 'required|numeric|min:0',
             'endDate' => 'required|date',
             'startDate' => 'required|date',
+            'published_at' => 'nullable|date_format:d-m-Y H:i',
         ]);
+    }
+
+    /**
+     * The form's fields, with the publish date (entered in Dutch time) in UTC. Empty keeps the event hidden.
+     */
+    private function formData(Request $request): array
+    {
+        return [...$request->all(), 'published_at' => $request->date('published_at', 'd-m-Y H:i', 'Europe/Amsterdam')?->utc()];
     }
 
     private function getFields($method, $url, $title)
