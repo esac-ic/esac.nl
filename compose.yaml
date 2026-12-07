@@ -72,11 +72,25 @@ services:
       service: mysql
     ports:
       - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"
-    # Creates the test database along with a new volume
+    restart: "no"
+    # Checked every second while it starts, instead of production's every 10
+    healthcheck: &quick-start
+      start_period: 1m
+      start_interval: 1s
+
+  # The tests' database, in memory: disk writes are what makes migrating slow, and nothing in it has to last
+  mysql-test:
+    extends:
+      file: infra/compose.yaml
+      service: mysql
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/mysql
     configs:
       - source: test-db
         target: /docker-entrypoint-initdb.d/test-db.sql
     restart: "no"
+    healthcheck: *quick-start
 
   mailpit:
     image: axllent/mailpit:v1.32.0
