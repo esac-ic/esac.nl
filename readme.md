@@ -47,7 +47,7 @@ On WSL you have 2 places where you can store/edit files:
     ```
 3. Start the containers. The first run takes a few minutes: it builds the image, installs the dependencies, migrates and seeds the database and creates the mailman lists.
     ```
-    docker compose up --build
+    ./dev up
     ```
 4. Visit http://localhost:8000 and log in with `test@esac.nl` / `test`
 
@@ -60,20 +60,20 @@ On WSL you have 2 places where you can store/edit files:
 > ```
 > Also rename `SAIL_XDEBUG_MODE` to `XDEBUG_MODE` in `.env`.
 
-Stop it with Ctrl+C and start it again with the same command: each start picks up a changed `Dockerfile`, installs new dependencies and runs new migrations. Outgoing mails go to mailpit (http://localhost:8025).
+Stop it with `./dev down` and start it again with `./dev up`: each start picks up a changed `Dockerfile`, installs new dependencies and runs new migrations. Outgoing mails go to mailpit (http://localhost:8025).
 
-PHP changes show up on the next page load. The `assets` container runs the Vite dev server: CSS changes apply without a reload, and Blade and JS changes reload the page.
+PHP changes show up on the next page load. The `assets` container runs the Vite dev server: CSS changes apply without a reload, and Blade and JS changes reload the page (`./dev logs assets`).
 
-`./dev` runs a command in the app container, e.g. `./dev php artisan migrate`, `./dev composer require foo/bar`, `./dev npm install foo`, `./dev php artisan db` and `./dev bash`. Run npm that way too: packages installed by npm on a Mac or Windows itself don't work in the containers (`./dev npm ci` reinstalls them).
+`./dev` has shortcuts for the common commands, e.g. `./dev art migrate`, `./dev logs` and `./dev mysql`; run `./dev` to see them all. Anything else runs in the app container, e.g. `./dev composer require foo/bar`, `./dev npm install foo` and `./dev bash`. Run npm that way too: packages installed by npm on a Mac or Windows itself don't work in the containers (`./dev npm ci` reinstalls them).
 
-To step-debug with Xdebug, set `XDEBUG_MODE=debug` in `.env` and start it again. In your IDE, listen on port 9003 and map the project to `/app`.
+To step-debug with Xdebug, set `XDEBUG_MODE=debug` in `.env` and run `./dev up`. In your IDE, listen on port 9003 and map the project to `/app`.
 
-To view on other devices, set `FORWARD_HOST=0.0.0.0` and `VITE_HOST` to your computer's LAN IP (e.g. `192.168.1.10`) in `.env`, start it again and browse to `http://<that IP>:8000`. Without them, the ports only listen on your own computer.
+To view on other devices, set `FORWARD_HOST=0.0.0.0` and `VITE_HOST` to your computer's LAN IP (e.g. `192.168.1.10`) in `.env`, run `./dev up` and browse to `http://<that IP>:8000`. Without them, the ports only listen on your own computer.
 
 #### Running tests
 Tests run against their own database, which is kept in memory
 ```
-./dev composer test
+./dev test
 ```
 
 ### Development environment (Ubuntu on Windows + Visual Studio Code, prevents having to install a lot on Windows)
@@ -171,7 +171,7 @@ If you want to reseed the database because, for example, you want to regenerate 
 php artisan migrate:fresh
 php artisan db:seed
 ```
-The first command will drop all your tables and rerun all migrations and the second command will seed the database with data again. In the Docker setup, run `./dev php artisan migrate:fresh --seed` instead.
+The first command will drop all your tables and rerun all migrations and the second command will seed the database with data again. In the Docker setup, run `./dev art migrate:fresh --seed` instead.
 
 `db:seed` only seeds an empty database, so it does nothing on a database that already has users.
 
