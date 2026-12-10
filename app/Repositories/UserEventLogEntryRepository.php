@@ -5,12 +5,9 @@ namespace App\Repositories;
 use App\Models\UserEventLogEntry;
 use BadMethodCallException;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 
 class UserEventLogEntryRepository implements IRepository
 {
-    public const DETAILS_MAX = 255;
-
     /**
      * Create log entry.
      *
@@ -29,8 +26,7 @@ class UserEventLogEntryRepository implements IRepository
         if ($validated['user_id'])
             $logEntry->user()->associate($validated['user_id']);
         $logEntry->event_type = $validated['event_type'];
-        // the column is a varchar(255): a longer text would make the insert fail, and with it what was being logged
-        $logEntry->event_details = Str::limit($validated['event_details'], self::DETAILS_MAX - 1, '…');
+        $logEntry->event_details = $validated['event_details'];
         $logEntry->save();
         return $logEntry;
     }

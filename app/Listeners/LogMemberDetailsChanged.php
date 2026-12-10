@@ -6,7 +6,6 @@ use App\Events\MemberDetailsChanged;
 use App\Models\User;
 use App\Repositories\UserEventLogEntryRepository;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Str;
 use ReflectionClass;
 
 
@@ -38,17 +37,9 @@ class LogMemberDetailsChanged implements ShouldQueue
 
         $this->logEntryRepository->create([
             'event_type' => (new ReflectionClass($event))->getShortName(),
-            'event_details' => $this->fit("Details of {$event->user->getName()} changed: $changes", $this->by($event)),
+            'event_details' => "Details of {$event->user->getName()} changed: $changes" . $this->by($event),
             'user_id' => $event->user->id,
         ]);
-    }
-
-    /** Shortens what changed rather than who did it, so the entry fits (with long names and many fields) */
-    private function fit(string $what, string $by): string
-    {
-        $by = Str::limit($by, 100, '…)');
-        // the repository cuts anything wider than DETAILS_MAX - 1: stay within that, with the '…' included
-        return Str::limit($what, UserEventLogEntryRepository::DETAILS_MAX - 2 - mb_strwidth($by), '…') . $by;
     }
 
     private function by(MemberDetailsChanged $event): string
