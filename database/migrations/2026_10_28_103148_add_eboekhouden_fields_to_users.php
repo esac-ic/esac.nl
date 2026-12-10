@@ -12,40 +12,23 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Prevents failing if migrations before the merge had already ran
-        $missing = fn (string $column) => !Schema::hasColumn('users', $column);
-
-        Schema::table('users', function (Blueprint $table) use ($missing) {
-            // the relation in e-Boekhouden
-            if ($missing('eboekhouden_id')) {
-                $table->integer('eboekhouden_id')->nullable();
-            }
+        Schema::table('users', function (Blueprint $table) {
+            // the relation in e-Boekhouden. Unique: two members can't have the same eboekhouden_id
+            $table->integer('eboekhouden_id')->nullable()->unique();
 
             // the result of the last sync, so failures show on the treasurer's page
-            if ($missing('eboekhouden_synced_at')) {
-                $table->timestamp('eboekhouden_synced_at')->nullable();
-            }
-            if ($missing('eboekhouden_sync_error')) {
-                $table->text('eboekhouden_sync_error')->nullable();
-            }
+            $table->timestamp('eboekhouden_synced_at')->nullable();
+            $table->text('eboekhouden_sync_error')->nullable();
 
             // when the treasurer deactivated the relation of a member who left (e-Boekhouden can't delete relations)
-            if ($missing('eboekhouden_deactivated_at')) {
-                $table->timestamp('eboekhouden_deactivated_at')->nullable();
-            }
+            $table->timestamp('eboekhouden_deactivated_at')->nullable();
 
             // when the member signed the direct debit mandate (turned on incasso), sent as mandateSignedDate
-            if ($missing('incasso_signed_at')) {
-                $table->date('incasso_signed_at')->nullable();
-            }
+            $table->date('incasso_signed_at')->nullable();
 
             // when the personal data of a former member was removed from e-Boekhouden (eboekhouden:remove-old-data)
-            if ($missing('eboekhouden_contact_removed_at')) {
-                $table->timestamp('eboekhouden_contact_removed_at')->nullable();
-            }
-            if ($missing('eboekhouden_anonymised_at')) {
-                $table->timestamp('eboekhouden_anonymised_at')->nullable();
-            }
+            $table->timestamp('eboekhouden_contact_removed_at')->nullable();
+            $table->timestamp('eboekhouden_anonymised_at')->nullable();
         });
 
         // the real signing date isn't known for current members, the day they signed up is the best guess
