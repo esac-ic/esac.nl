@@ -96,7 +96,6 @@ class DeleteOldUsersCommandTest extends TestCase
         $user = User::find(1);
         $user->forceFill([
             'lid_af' => Carbon::now()->subYears(3),
-            'eboekhouden_synced_at' => Carbon::now()->subYears(3),
             'eboekhouden_sync_error' => "2 relations in e-Boekhouden have the email address {$user->email}, link the right one by hand",
         ])->saveQuietly();
 
@@ -104,6 +103,5 @@ class DeleteOldUsersCommandTest extends TestCase
 
         $user = User::find(1);
         $this->assertNull($user->eboekhouden_sync_error);
-        $this->assertNull($user->eboekhouden_synced_at);
     }
 }

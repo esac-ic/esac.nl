@@ -16,8 +16,7 @@ return new class extends Migration
             // the relation in e-Boekhouden. Unique: two members can't have the same eboekhouden_id
             $table->integer('eboekhouden_id')->nullable()->unique();
 
-            // the result of the last sync, so failures show on the treasurer's page
-            $table->timestamp('eboekhouden_synced_at')->nullable();
+            // why the last sync failed, so failures show on the treasurer's page
             $table->text('eboekhouden_sync_error')->nullable();
 
             // when the treasurer deactivated the relation of a member who left (e-Boekhouden can't delete relations)
@@ -40,7 +39,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn([
-                'eboekhouden_id', 'eboekhouden_synced_at', 'eboekhouden_sync_error', 'eboekhouden_deactivated_at',
+                'eboekhouden_id', 'eboekhouden_sync_error', 'eboekhouden_deactivated_at',
                 'incasso_signed_at', 'eboekhouden_contact_removed_at', 'eboekhouden_anonymised_at',
             ]);
         });

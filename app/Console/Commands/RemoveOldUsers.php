@@ -65,7 +65,6 @@ class RemoveOldUsers extends Command
                 'remark' => null,
                 // These can contain/be linked to personal data
                 'eboekhouden_sync_error' => null,
-                'eboekhouden_synced_at' => null,
             ]);
     }
 }

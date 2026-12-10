@@ -114,7 +114,7 @@ class EboekhoudenFacade
     }
 
     /**
-     * Syncs the member and records the result on the user (eboekhouden_synced_at / eboekhouden_sync_error),
+     * Syncs the member and records the result on the user (eboekhouden_sync_error),
      * so a failure shows on the treasurer's page instead of breaking whatever saved the user.
      *
      * @return bool whether the sync succeeded (or wasn't needed)
@@ -146,7 +146,6 @@ class EboekhoudenFacade
             Cache::forget(self::connectionCacheKey()); // e-Boekhouden answered, an old warning is outdated
             if (!$dryRun) {
                 $user->forceFill([
-                    'eboekhouden_synced_at' => now(),
                     'eboekhouden_sync_error' => null,
                     'eboekhouden_contact_removed_at' => null,
                     'eboekhouden_anonymised_at' => null,
