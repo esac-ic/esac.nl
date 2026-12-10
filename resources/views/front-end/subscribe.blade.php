@@ -107,7 +107,7 @@
         </div>
         <div class="card-body">
             <div class="form-row">
-                <div class="form-group col-md-4">
+                <div class="form-group col-md-8">
                     {!! Form::label('IBAN', 'IBAN') !!}
                     {!! Form::text('IBAN', '', ['class' => 'form-control','required' => 'required', 'autocapitalize' => 'characters', 'spellcheck' => 'false']) !!}
                 </div>
