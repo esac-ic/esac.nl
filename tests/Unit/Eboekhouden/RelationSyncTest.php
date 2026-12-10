@@ -3,10 +3,12 @@
 namespace Tests\Unit\Eboekhouden;
 
 use App\CustomClasses\Eboekhouden\AmbiguousRelationException;
+use App\CustomClasses\Eboekhouden\Eboekhouden;
 use App\CustomClasses\Eboekhouden\EboekhoudenFacade;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use TestCase;
@@ -428,5 +430,28 @@ class RelationSyncTest extends TestCase
 
         $this->assertSame(2, $this->attempts['POST /v1/relation']);
         $this->assertNotNull($user->fresh()->eboekhouden_id);
+    }
+
+    public function test_a_second_sync_of_a_member_does_not_run_while_the_first_one_does()
+    {
+        // e.g. the queued sync after approving the member and the treasurer's Sync button: both would create a relation
+        $user = $this->member();
+        $running = Cache::lock("eboekhouden-sync:{$user->id}", 120);
+        $running->get();
+        $facade = new class($this->app->make(Eboekhouden::class)) extends EboekhoudenFacade {
+            protected int $syncLockWait = 0;
+        };
+
+        $result = $facade->syncAndRecord($user);
+
+        $this->assertFalse($result->succeeded());
+        $this->assertStringContainsString('still running', $result->error);
+        $this->assertSame([], $this->sent('POST', '/v1/relation'));
+        $this->assertNull($user->fresh()->eboekhouden_sync_error); // the running sync records its own result
+
+        $running->release();
+        $this->assertSame('create', $facade->syncAndRecord($user)->action);
+        $this->assertSame('unchanged', $facade->syncAndRecord($user->fresh())->action); // and the lock was released
+        $this->assertCount(1, $this->sent('POST', '/v1/relation'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\CustomClasses\Eboekhouden;
 
 use App\Models\User;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -29,6 +30,12 @@ class EboekhoudenFacade
         'name' => 100, 'address' => 150, 'postalCode' => 50, 'city' => 50, 'country' => 50,
         'phoneNumber' => 50, 'emailAddress' => 150, 'iban' => 50, 'note' => 40000,
     ];
+
+    /** How long a sync of one member may hold its lock. */
+    private const SYNC_LOCK_SECONDS = 120;
+
+    /** How long another sync of that member waits for the lock. */
+    protected int $syncLockWait = 30;
 
     /** The bookkeeping (with the relations in it) must be kept this many years after the end of the booking year. */
     public const RETENTION_YEARS = 7;
@@ -128,8 +135,28 @@ class EboekhoudenFacade
         return $this->syncAndRecord($user)->succeeded();
     }
 
-    /** Syncs without throwing: a failure is in the result, and (unless it's a dry run) recorded on the user. */
+    /**
+     * Syncs without throwing: a failure is in the result, and (unless it's a dry run) recorded on the user.
+     *
+     * One sync per member at a time: prevents theoretical conflicts that would prevent unique
+     */
     public function syncAndRecord(User $user, bool $dryRun = false): SyncResult
+    {
+        if ($dryRun) {
+            return $this->syncAndRecordNow($user, true);
+        }
+
+        try {
+            return Cache::lock('eboekhouden-sync:' . $user->id, self::SYNC_LOCK_SECONDS)
+                ->block($this->syncLockWait, fn () => $this->syncAndRecordNow($user, false));
+        } catch (LockTimeoutException) {
+            // not recorded on the user: the other sync records its own result
+            Log::warning("e-Boekhouden sync of user {$user->id} skipped, another sync of this member was still running");
+            return SyncResult::failed('Another sync of this member is still running, try again in a minute');
+        }
+    }
+
+    private function syncAndRecordNow(User $user, bool $dryRun): SyncResult
     {
         try {
             // If a member returned, first reactivate before running the sync
