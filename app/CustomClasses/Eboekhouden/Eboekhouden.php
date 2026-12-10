@@ -2,7 +2,6 @@
 
 namespace App\CustomClasses\Eboekhouden;
 
-use Exception;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -21,28 +20,12 @@ class Eboekhouden
         $this->_baseUrl = Config::get('eboekhouden.url') ?? '';
     }
 
-    protected function startSession(): ApiToken
-    {
-        // Request an access token
-        $response = $this->withLimits(Http::acceptJson())->post($this->_baseUrl . '/v1/session', [
-            'accessToken' => Config::get('eboekhouden.api_token'),
-            'source' => Config::get('eboekhouden.source'),
-        ]);
-
-        $response->throw();
-
-        // Store the token in the database
-        if ($response->ok()) {
-            $response = $response->json();
-            // Subtract a couple of seconds of the expiry time to compensate for the RTT between us and eboekhouden
-            return new ApiToken($response['token'], $response['expiresIn'] - 5);
-        }
-        throw new Exception("Failed to retrieve an eboekhouden access token");
-    }
-
     /**
      * The session for the configured URL and API token: a new EBOEKHOUDEN_API_TOKEN starts a new session right away,
-     * instead of the old one being used until it expires.
+     * instead of the old one being used until it expires. Only the token string is cached (with the session's
+     * lifetime).
+     *
+     * @throws RequestException
      */
     protected function getSession(bool $fresh = false): string
     {
@@ -50,11 +33,16 @@ class Eboekhouden
             $this->_baseUrl . '|' . Config::get('eboekhouden.api_token') . '|' . Config::get('eboekhouden.source')
         );
         $token = $fresh ? null : Cache::get($key);
-        if (!$token instanceof ApiToken || $token->isExpired()) {
-            $token = $this->startSession();
-            Cache::put($key, $token, max(1, $token->secondsLeft()));
+        if (!is_string($token)) {
+            $session = $this->withLimits(Http::acceptJson())->post($this->_baseUrl . '/v1/session', [
+                'accessToken' => Config::get('eboekhouden.api_token'),
+                'source' => Config::get('eboekhouden.source'),
+            ])->throw()->json();
+            $token = $session['token'];
+            // a few seconds less than its lifetime, for the time a request takes to reach e-Boekhouden
+            Cache::put($key, $token, $session['expiresIn'] - 5);
         }
-        return $token->token;
+        return $token;
     }
 
     protected function http(bool $freshSession = false): PendingRequest
