@@ -40,6 +40,9 @@ return [
         'domain' => env('MAIL_MAN_DOMAIN', '@esac.nl'),
         'username' => env('MAIL_MAN_USERNAME'),
         'password' => env('MAIL_MAN_PASSWORD'),
+        // Whether `php artisan db:seed` (ClearSeeder) empties all mail lists. Only for the local Mailman
+        // container, it is also refused outside the local and testing environments.
+        'clear_on_seed' => (bool) env('MAIL_MAN_CLEAR_ON_SEED', false),
     ],
 
     'recaptcha' => [
