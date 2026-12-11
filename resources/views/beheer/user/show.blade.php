@@ -80,7 +80,7 @@
                     <a class="nav-link" id="tab2" data-toggle="tab" href="#tab2-content" role="tab" aria-controls="billing" aria-selected="false">{{'Financial'}}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="tab3" data-toggle="tab" href="#tab3-content" role="tab" aria-controls="security" aria-selected="false">{{'Emergency info'}}</a>
+                    <a class="nav-link" id="tab3" data-toggle="tab" href="#tab3-content" role="tab" aria-controls="security" aria-selected="false">{{'Emergency contact'}}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" id="tab3" data-toggle="tab" href="#rols" role="tab" aria-controls="security" aria-selected="false">{{'Roles'}}</a>
@@ -199,6 +199,18 @@
                 <div class="tab-pane fade" id="tab3-content" role="tabpanel" aria-labelledby="tab3-content">
                     <table class="table table-striped" style="width:100%">
                         <tr>
+                            <td>{{'Emergency contact'}}</td>
+                            <td>{{$user->emergencyname}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{'Relationship'}}</td>
+                            <td>{{$user->emergencyrelation}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{'Emergency phone number'}}</td>
+                            <td>{{$user->emergencyNumber}}</td>
+                        </tr>
+                        <tr>
                             <td>{{'Emergency address street'}}</td>
                             <td>{{$user->emergencystreet}}</td>
                         </tr>
@@ -217,10 +229,6 @@
                         <tr>
                             <td>{{'Emergency address country'}}</td>
                             <td>{{trans('countries.' . $user->emergencycountry)}}</td>
-                        </tr>
-                        <tr>
-                            <td>{{'Emergency phone number'}}</td>
-                            <td>{{$user->emergencyNumber}}</td>
                         </tr>
                     </table>
                 </div>
