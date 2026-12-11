@@ -17,6 +17,7 @@ return [
         'privacy_policy' => 'Privacy Policy',
         'termsconditions' => 'Terms and Conditions',
         'incasso' => 'Automatic Collection',
+        'published_at' => 'publish date',
     ],
     'custom' => [
         'amount_of_formrows' => [

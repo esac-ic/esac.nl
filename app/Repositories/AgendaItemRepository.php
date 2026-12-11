@@ -29,6 +29,7 @@ class AgendaItemRepository implements IRepository
         $agendaItem->image_url = "";
         $agendaItem->createdBy = Auth::user()->id;
         $agendaItem->climbing_activity = array_key_exists('climbing_activity', $data);
+        $agendaItem->published_at = $data['published_at'];
         $agendaItem->save();
 
         return $agendaItem;
@@ -56,6 +57,7 @@ class AgendaItemRepository implements IRepository
         }
 
         $agendaItem->climbing_activity = array_key_exists('climbing_activity', $data);
+        $agendaItem->published_at = $data['published_at'];
         $agendaItem->save();
 
         return $agendaItem;
@@ -90,6 +92,8 @@ class AgendaItemRepository implements IRepository
     {
         $newAgendaItem = $agendaItem->replicate();
         $newAgendaItem->createdBy = Auth::user()->id;
+        // A copy is a draft: it stays hidden until it gets a publish date
+        $newAgendaItem->published_at = null;
         $newAgendaItem->save();
 
         if ($agendaItem->image_url !== null && $agendaItem->image_url !== "") {
@@ -108,6 +112,7 @@ class AgendaItemRepository implements IRepository
         return AgendaItem::query()
             ->with('getApplicationFormResponses')
             ->whereDate('startDate', '>=', Carbon::now())
+            ->published()
             ->orderBy('startDate', 'ASC')
             ->take($limit)
             ->get();

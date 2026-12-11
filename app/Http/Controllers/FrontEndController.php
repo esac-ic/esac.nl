@@ -54,9 +54,12 @@ class FrontEndController extends Controller
     }
 
     public function agendaDetailView(
+        Request $request,
         AgendaItem $agendaItem,
         AgendaApplicationFormService $agendaApplicationFormService
     ) {
+        abort_unless($agendaItem->isVisibleTo($request->user()), 404);
+
         $users = array();
         $curPageName = $agendaItem->title;
         if ($agendaItem->application_form_id != null) {

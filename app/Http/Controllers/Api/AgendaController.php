@@ -43,6 +43,11 @@ class AgendaController extends Controller
             $agendaItemQuery->where('startDate', '<=', $endDate);
         }
 
+        // The admin list also shows the events that aren't published yet
+        if (!($request->boolean('include_unpublished') && $request->user()?->can('manage-events'))) {
+            $agendaItemQuery->published();
+        }
+
         $agendaItemQuery->orderBy('startDate', 'asc');
 
         $agendaItemCount = $agendaItemQuery->count();
@@ -73,6 +78,8 @@ class AgendaController extends Controller
                     'application_form_id' => $agendaItem->application_form_id,
                     'amountOfPeopleRegisterd' => count($registeredUserIds),
                     'currentUserSignedUp' => $currentUserSignedUp,
+                    'published' => $agendaItem->isPublished(),
+                    'published_at' => $agendaItem->publishDate(),
                 ];
             });
 

@@ -95,7 +95,11 @@
                 {type: 'de_datetime', targets: 2},
             ],
             "columns": [
-                {"data": "title"},
+                {
+                    "data": function (data) {
+                        return getTitle(data);
+                    }
+                },
                 {
                     "data": function (data) {
                         return formatDate(data.full_startDate);
@@ -134,12 +138,21 @@
             return actions;
         }
 
+        function getTitle(data) {
+            if (data.published) {
+                return data.title;
+            }
+            let hidden = data.published_at ? '{{'Hidden until'}} ' + data.published_at : '{{'Hidden'}}';
+            return data.title + ' <span title="' + hidden + '" class="ion-eye-disabled text-muted ml-1" aria-label="' + hidden + '"></span>';
+        }
+
         function getUrl() {
             let params = "limit=10000000";
             let datePicker = $('#startDate');
             if (datePicker.val() != "") {
                 params += "&startDate=" + datePicker.val();
             }
+            params += "&include_unpublished=1";
 
             return "{{url("api/agenda")}}?" + params;
         }

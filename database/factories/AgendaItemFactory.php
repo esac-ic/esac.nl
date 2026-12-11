@@ -22,5 +22,6 @@ $factory->define(AgendaItem::class, function (Faker $faker) {
         'subscription_endDate' => $faker->date,
         'image_url' => $faker->imageUrl,
         'climbing_activity' => $faker->boolean,
+        'published_at' => now(),
     ];
 });
