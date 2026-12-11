@@ -62,6 +62,8 @@ On WSL you have 2 places where you can store/edit files:
 
 Stop it with `./dev down` and start it again with `./dev up`: each start picks up a changed `Dockerfile`, installs new dependencies and runs new migrations. Outgoing mails go to mailpit (http://localhost:8025).
 
+A fresh seed (`./dev art migrate:fresh --seed`) also empties the local mail lists, because `.env.example` sets `MAIL_MAN_CLEAR_ON_SEED=true`. Never set that in an `.env` whose `MAIL_MAN_URL` points to the real Mailman server; outside the `local` and `testing` environments it is refused anyway.
+
 PHP changes show up on the next page load. The `assets` container runs the Vite dev server: CSS changes apply without a reload, and Blade and JS changes reload the page (`./dev logs assets`).
 
 `./dev` has shortcuts for the common commands, e.g. `./dev art migrate`, `./dev logs` and `./dev mysql`; run `./dev` to see them all. Anything else runs in the app container, e.g. `./dev composer require foo/bar`, `./dev npm install foo` and `./dev bash`. Run npm that way too: packages installed by npm on a Mac or Windows itself don't work in the containers (`./dev npm ci` reinstalls them).
