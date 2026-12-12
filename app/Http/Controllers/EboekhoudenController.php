@@ -21,7 +21,11 @@ use Throwable;
  */
 class EboekhoudenController extends Controller
 {
-    /** At most this many relations are deactivated per click, every one is a few API calls. */
+    /**
+     * At most this many relations are deactivated per click: every one is a few API calls, all within this request.
+     * TODO: once there is a queue worker (#599), deactivate in a job per member and drop the cap. A failure then has to
+     *       be stored and shown on this page, it can't be flashed back after the click.
+     */
     public const MAX_DEACTIVATE = 50;
 
     public function __construct(
