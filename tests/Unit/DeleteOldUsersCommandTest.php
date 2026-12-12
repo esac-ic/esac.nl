@@ -54,7 +54,6 @@ class DeleteOldUsersCommandTest extends TestCase
         $this->assertEquals(null, $user->birthDay);
         $this->assertEquals(null, $user->kind_of_member);
         $this->assertEquals(null, $user->IBAN);
-        $this->assertEquals(null, $user->BIC);
         $this->assertEquals(null, $user->remark);
         $this->assertEquals(0, $user->incasso);
     }
@@ -89,5 +88,20 @@ class DeleteOldUsersCommandTest extends TestCase
         $this->assertNotEquals(null, $user->kind_of_member);
         $this->assertNotEquals(null, $user->IBAN);
         $this->assertNotEquals(null, $user->remark);
+    }
+
+    public function testTheEboekhoudenSyncErrorIsRemovedWithTheRestOfTheData()
+    {
+        // the error text can hold the member's email address, or another member's name
+        $user = User::find(1);
+        $user->forceFill([
+            'lid_af' => Carbon::now()->subYears(3),
+            'eboekhouden_sync_error' => "2 relations in e-Boekhouden have the email address {$user->email}, link the right one by hand",
+        ])->saveQuietly();
+
+        Artisan::call("remove:oldUsers");
+
+        $user = User::find(1);
+        $this->assertNull($user->eboekhouden_sync_error);
     }
 }

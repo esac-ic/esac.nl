@@ -41,7 +41,7 @@ class UserRepository implements IRepository
         if ($user != null) {
             $birthDay = new \DateTime($data['birthDay']);
             $data['birthDay'] = Carbon::createFromFormat('d-m-Y H:i', $birthDay->format('d-m-Y') . ' ' . $birthDay->format('H:i'));
-            $data['incasso'] = array_key_exists("incasso", $data);
+            $data['incasso'] = (int) array_key_exists("incasso", $data);
             $data['password'] = ($data['password'] != "") ? bcrypt($data['password']) : $user->password;
 
             $oldKindOfMember = $user->kind_of_member;

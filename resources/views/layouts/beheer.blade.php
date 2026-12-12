@@ -100,6 +100,11 @@
                                 </a>
                             </li>
                             <li class="nav-item">
+                                <a href="{{ route('eboekhouden.index') }}" class="nav-link">
+                                    {{'e-Boekhouden'}}
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a href="{{ url('userEventLog') }}" class="nav-link">
                                     {{'User event log'}}
                                 </a>

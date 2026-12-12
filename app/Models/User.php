@@ -6,6 +6,7 @@ use App\Events\MemberBecameOldMember;
 use App\Events\OldMemberBecameMember;
 use App\Events\PendingUserApproved;
 use App\Events\PendingUserRemoved;
+use App\Events\MemberDetailsChanged;
 use App\Models\ApplicationForm\ApplicationResponse;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -50,7 +51,6 @@ class User extends Authenticatable
         'birthDay',
         'kind_of_member',
         'IBAN',
-        'BIC',
         'incasso',
         'remark',
     ];
@@ -82,6 +82,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'birthDay' => 'date',
+        'incasso_signed_at' => 'date',
     ];
 
     public function roles(): BelongsToMany
@@ -97,6 +98,22 @@ class User extends Authenticatable
     public function applicationResponses(): HasMany
     {
         return $this->hasMany(ApplicationResponse::class);
+    }
+
+    public static function normalizeIban(?string $iban): ?string
+    {
+        if ($iban === null) {
+            return null;
+        }
+        $withoutSpaces = preg_replace('/[\s\x{00A0}\x{2007}\x{202F}]+/u', '', $iban) ?? preg_replace('/\s+/', '', $iban);
+        return strtoupper($withoutSpaces);
+    }
+
+    protected function IBAN(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => self::normalizeIban($value),
+        );
     }
 
     /**
@@ -250,6 +267,28 @@ class User extends Authenticatable
         }
         PendingUserRemoved::dispatch($this, $this->getName());
         $this->delete();
+    }
+
+    public const EBOEKHOUDEN_FIELDS = [
+        'firstname', 'preposition', 'lastname', 'street', 'houseNumber', 'zipcode', 'city', 'country',
+        'phonenumber', 'email', 'IBAN', 'incasso',
+    ];
+
+    protected static function booted(): void
+    {
+        // the date the member signed the direct debit mandate (by turning on incasso), e-Boekhouden needs it
+        static::saving(function (User $user) {
+            if (!$user->exists || (bool) $user->incasso !== (bool) $user->getOriginal('incasso')) {
+                $user->incasso_signed_at = $user->incasso ? now() : null;
+            }
+        });
+        static::created(fn (User $user) => MemberDetailsChanged::dispatch($user, [], Auth::id()));
+        static::updated(function (User $user) {
+            if ($user->wasChanged(self::EBOEKHOUDEN_FIELDS)) {
+                $changed = array_values(array_intersect(self::EBOEKHOUDEN_FIELDS, array_keys($user->getChanges())));
+                MemberDetailsChanged::dispatch($user, $changed, Auth::id());
+            }
+        });
     }
 
 }

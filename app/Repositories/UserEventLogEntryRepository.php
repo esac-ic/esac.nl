@@ -72,13 +72,12 @@ class UserEventLogEntryRepository implements IRepository
      *
      * @return Builder[]|\Illuminate\Database\Eloquent\Collection
      */
-    public function findLogs(Array | null $eventTypes, \Carbon\Carbon $startDate, \Carbon\Carbon $endDate)
+    public function findLogs(array|null $eventTypes, \Carbon\Carbon $startDate, \Carbon\Carbon $endDate)
     {
         $query = UserEventLogEntry::query()
-        ->whereBetween('created_at', array($startDate, $endDate));
+            ->whereBetween('created_at', array($startDate, $endDate));
 
-        if ($eventTypes != null)
-        {
+        if ($eventTypes != null) {
             $query = $query->whereIn('event_type', $eventTypes);
         }
 
