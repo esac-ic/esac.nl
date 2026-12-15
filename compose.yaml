@@ -111,7 +111,7 @@ services:
 
   # Creates the mailing lists the member sync expects, if missing
   mailman-setup:
-    image: curlimages/curl:8.11.1
+    image: curlimages/curl:8.24.0
     environment:
       AUTH: ${MAIL_MAN_USERNAME}:${MAIL_MAN_PASSWORD}
       API: ${MAIL_MAN_URL}
