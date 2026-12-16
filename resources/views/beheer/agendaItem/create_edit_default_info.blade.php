@@ -59,9 +59,9 @@
         </div>
         <div class="form-row">
             <div class="form-group col-md-6">
-                {!! Form::label('published_at', 'Publish on') !!}
+                <label for="published_at">Publish on</label>
                 <div class="input-group date" id="published_atBox" data-target-input="nearest">
-                    <input type='text' class="form-control datetimepicker-input" id="published_at" name="published_at" data-target="#published_atBox" placeholder="{{'Hidden'}}" value="{{old('published_at', ($agendaItem != null) ? $agendaItem->publishDate() : \Carbon\Carbon::now('Europe/Amsterdam')->format('d-m-Y H:i'))}}"/>
+                    <input type='text' class="form-control datetimepicker-input" id="published_at" name="published_at" data-target="#published_atBox" placeholder="{{'Hidden'}}" value="{{old('published_at', ($agendaItem != null) ? $agendaItem->publishDate() : now('Europe/Amsterdam')->format('d-m-Y H:i'))}}"/>
                     <div class="input-group-append" data-target="#published_atBox" data-toggle="datetimepicker">
                         <div class="input-group-text"><i class="ion-calendar"></i></div>
                     </div>
