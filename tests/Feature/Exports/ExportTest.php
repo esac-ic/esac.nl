@@ -44,9 +44,9 @@ class ExportTest extends TestCase
 
         $this->assertSame('Active members', $sheet);
         $this->assertSame('#', $rows[0][0]);
-        $this->assertSame('Certificates', $rows[0][25]);
-        $this->assertCount(26, $rows[0]);
-        $this->assertCount(26, $rows[1]);
+        $this->assertSame('Certificates', $rows[0][27]);
+        $this->assertCount(28, $rows[0]);
+        $this->assertCount(28, $rows[1]);
         $this->assertCount(1 + 3, $rows);
     }
 
