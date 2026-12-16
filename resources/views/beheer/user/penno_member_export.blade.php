@@ -24,17 +24,17 @@
             <h3>Penno export</h3>
         </div>
         <div class="card-body">
-            {!! Form::open(['method' => 'GET', 'url' => route("users.pennoMemberExport")]) !!}
+            <form method="GET" action="{{ route('users.pennoMemberExport') }}">
             <div class="form-group">
-                {!! Form::label('days_ago', 'Amount of days in the past') !!}
-                {!! Form::number('days_ago', 7, ['class' => 'form-control','required' => 'required']) !!}
+                <label for="days_ago">Amount of days in the past</label>
+                <input type="number" class="form-control" name="days_ago" id="days_ago" value="{{ old('days_ago', 7) }}" required>
             </div>
         </div>
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Download', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Download</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ route("users.index") }}">{{'Back'}}</a>
     </div>
 @endsection

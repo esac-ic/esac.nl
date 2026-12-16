@@ -30,7 +30,8 @@
         </ul>
     @endif
 
-    {!! Form::open(['url' => 'signup']) !!}
+    <form method="POST" action="{{ url('signup') }}">
+        @csrf
     <div class="card mt-4" id="personal-info">
         <div class="card-header">
             <h3>{{'Personal'}}</h3>
@@ -38,59 +39,63 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-5">
-                    {!! Form::label('firstname', 'First name') !!}
-                    {!! Form::text('firstname', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="firstname">First name</label>
+                    <input type="text" class="form-control" name="firstname" id="firstname" value="{{ old('firstname', '') }}" required>
                 </div>
                 <div class="form-group col-md-2">
-                    {!! Form::label('preposition', 'Preposition') !!}
-                    {!! Form::text('preposition', '', ['class' => 'form-control']) !!}
+                    <label for="preposition">Preposition</label>
+                    <input type="text" class="form-control" name="preposition" id="preposition" value="{{ old('preposition', '') }}">
                 </div>
                 <div class="form-group col-md-5">
-                    {!! Form::label('lastname', 'Last name') !!}
-                    {!! Form::text('lastname', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="lastname">Last name</label>
+                    <input type="text" class="form-control" name="lastname" id="lastname" value="{{ old('lastname', '') }}" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('emaillbl', 'Email address') !!}
-                    {!! Form::text('email', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="email">Email address</label>
+                    <input type="text" class="form-control" name="email" id="email" value="{{ old('email', '') }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('password', 'Password') !!}
-                    {!! Form::password('password',  ['class' => 'form-control','required' => 'required', 'minlength' => 8]) !!}
+                    <label for="password">Password</label>
+                    <input type="password" class="form-control" name="password" id="password" required minlength="8">
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('street', 'Street') !!}
-                    {!! Form::text('street', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="street">Street</label>
+                    <input type="text" class="form-control" name="street" id="street" value="{{ old('street', '') }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('houseNumber', 'House number') !!}
-                    {!! Form::text('houseNumber', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="houseNumber">House number</label>
+                    <input type="text" class="form-control" name="houseNumber" id="houseNumber" value="{{ old('houseNumber', '') }}" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('zipcode', 'Postal code') !!}
-                    {!! Form::text('zipcode', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="zipcode">Postal code</label>
+                    <input type="text" class="form-control" name="zipcode" id="zipcode" value="{{ old('zipcode', '') }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('city', 'City') !!}
-                    {!! Form::text('city', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="city">City</label>
+                    <input type="text" class="form-control" name="city" id="city" value="{{ old('city', '') }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('country', 'Country') !!}
-                    {!! Form::select('country', trans("countries"), 'NL', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="country">Country</label>
+                    <select name="country" id="country" class="form-control" required>
+                        @foreach (trans("countries") as $optionValue => $optionLabel)
+                            <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('country', 'NL'))>{{ $optionLabel }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('phonenumber', 'Phone number') !!}
-                    {!! Form::text('phonenumber', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="phonenumber">Phone number</label>
+                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', '') }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('birthDay', 'Birthdate') !!}
+                    <label for="birthDay">Birthdate</label>
                     <div class="input-group date" id="birthDayBox" data-target-input="nearest">
                         <input type='text' class="form-control datetimepicker-input" id="birthDay" name="birthDay" data-target="#birthDayBox" value="" required="required">
                         <div class="input-group-append" data-target="#birthDayBox" data-toggle="datetimepicker">
@@ -108,12 +113,12 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('BIC', 'BIC') !!}
-                    {!! Form::text('BIC', '', ['class' => 'form-control']) !!}
+                    <label for="BIC">BIC</label>
+                    <input type="text" class="form-control" name="BIC" id="BIC" value="{{ old('BIC', '') }}">
                 </div>
                 <div class="form-group col-md-8">
-                    {!! Form::label('IBAN', 'IBAN') !!}
-                    {!! Form::text('IBAN', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="IBAN">IBAN</label>
+                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', '') }}" required>
                 </div>
             </div>
         </div>
@@ -125,40 +130,44 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-8">
-                    {!! Form::label('emergencyname', 'Contact name') !!}
-                    {!! Form::text('emergencyname', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencyname">Contact name</label>
+                    <input type="text" class="form-control" name="emergencyname" id="emergencyname" value="{{ old('emergencyname', '') }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencyrelation', 'Relationship') !!}
-                    {!! Form::text('emergencyrelation', '', ['class' => 'form-control', 'required' => 'required', 'placeholder' => 'e.g. father, mother, partner, friend']) !!}
+                    <label for="emergencyrelation">Relationship</label>
+                    <input type="text" class="form-control" name="emergencyrelation" id="emergencyrelation" value="{{ old('emergencyrelation', '') }}" placeholder="e.g. father, mother, partner, friend" required>
                 </div>
             </div>
             <div class="form-group">
-                {!! Form::label('emergencyNumber', 'Emergency phone number') !!}
-                {!! Form::text('emergencyNumber', '', ['class' => 'form-control','required' => 'required']) !!}
+                <label for="emergencyNumber">Emergency phone number</label>
+                <input type="text" class="form-control" name="emergencyNumber" id="emergencyNumber" value="{{ old('emergencyNumber', '') }}" required>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('emergencystreet', 'Emergency address street') !!}
-                    {!! Form::text('emergencystreet', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencystreet">Emergency address street</label>
+                    <input type="text" class="form-control" name="emergencystreet" id="emergencystreet" value="{{ old('emergencystreet', '') }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('emergencyHouseNumber', 'Emergency address house number') !!}
-                    {!! Form::text('emergencyHouseNumber', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencyHouseNumber">Emergency address house number</label>
+                    <input type="text" class="form-control" name="emergencyHouseNumber" id="emergencyHouseNumber" value="{{ old('emergencyHouseNumber', '') }}" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencyzipcode', 'Emergency zip code') !!}
-                    {!! Form::text('emergencyzipcode', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencyzipcode">Emergency zip code</label>
+                    <input type="text" class="form-control" name="emergencyzipcode" id="emergencyzipcode" value="{{ old('emergencyzipcode', '') }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencycity', 'Emergency city') !!}
-                    {!! Form::text('emergencycity', '', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencycity">Emergency city</label>
+                    <input type="text" class="form-control" name="emergencycity" id="emergencycity" value="{{ old('emergencycity', '') }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencycountry', 'Emergency country') !!}
-                    {!! Form::select('emergencycountry', trans("countries"), 'NL', ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencycountry">Emergency country</label>
+                    <select name="emergencycountry" id="emergencycountry" class="form-control" required>
+                        @foreach (trans("countries") as $optionValue => $optionLabel)
+                            <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('emergencycountry', 'NL'))>{{ $optionLabel }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
         </div>
@@ -218,25 +227,25 @@
 
             <div class="form-group">
                 <div class="form-check">
-                    {!! Form::checkbox("privacy_policy",true,'',["class" => "form-check-input", "id" => "privacy_policy"]) !!}
-                    {!! Form::label("privacy_policy", 'Accept the Privacy Policy', ["class" => "form-check-label"]) !!}
+                    <input type="checkbox" class="form-check-input" name="privacy_policy" id="privacy_policy" value="1" @checked(old('privacy_policy'))>
+                    <label for="privacy_policy" class="form-check-label">Accept the Privacy Policy</label>
                 </div>
                 <div class="form-check">
-                    {!! Form::checkbox("incasso",true,'',["class" => "form-check-input", "id" => "incasso"]) !!}
-                    {!! Form::label("incasso", 'Accept Automatic Collection', ["class" => "form-check-label"]) !!}
+                    <input type="checkbox" class="form-check-input" name="incasso" id="incasso" value="1" @checked(old('incasso'))>
+                    <label for="incasso" class="form-check-label">Accept Automatic Collection</label>
                 </div>
                 <div class="form-check">
-                    {!! Form::checkbox("termsconditions",true,'',["class" => "form-check-input", "id" => "termsconditions"]) !!}
-                    {!! Form::label("termsconditions", 'Accept the Terms and Conditions', ["class" => "form-check-label"]) !!}
+                    <input type="checkbox" class="form-check-input" name="termsconditions" id="termsconditions" value="1" @checked(old('termsconditions'))>
+                    <label for="termsconditions" class="form-check-label">Accept the Terms and Conditions</label>
                 </div>
                 <div class="g-recaptcha" data-sitekey="{{config('custom.google_recaptcha_key')}}"></div>
             </div>
         </div>
     </div>
     <div class="my-4">
-        {!! Form::submit('Submit', ['class'=> 'btn btn-primary'] ) !!}
+        <button type="submit" class="btn btn-primary">Submit</button>
     </div>
-    {!! Form::close() !!}
+    </form>
 </div>
 @endsection
 

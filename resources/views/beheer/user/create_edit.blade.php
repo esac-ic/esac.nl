@@ -22,7 +22,9 @@
 
     <h1>{{$fields['title']}}</h1>
 
-    {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+    <form method="POST" action="{{ url($fields['url']) }}">
+        @csrf
+        @method($fields['method'])
     <div class="card mt-4" id="personal-info">
         <div class="card-header">
             <h3>{{'Personal'}}</h3>
@@ -30,77 +32,81 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-5">
-                    {!! Form::label('firstname', 'First name') !!}
+                    <label for="firstname">First name</label>
                     @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                        {!! Form::text('firstname', ($user != null) ? $user->firstname : "", ['class' => 'form-control','required' => 'required']) !!}
+                        <input type="text" class="form-control" name="firstname" id="firstname" value="{{ old('firstname', ($user != null) ? $user->firstname : "") }}" required>
                     @else
-                        {!! Form::text('firstname', ($user != null) ? $user->firstname : "", ['class' => 'form-control','required' => 'required', 'disabled' => 'disabled']) !!}
+                        <input type="text" class="form-control" name="firstname" id="firstname" value="{{ old('firstname', ($user != null) ? $user->firstname : "") }}" required disabled>
                     @endif
                 </div>
                 <div class="form-group col-md-2">
-                    {!! Form::label('preposition', 'Preposition') !!}
+                    <label for="preposition">Preposition</label>
                     @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                        {!! Form::text('preposition', ($user != null) ? $user->preposition : "", ['class' => 'form-control']) !!}
+                        <input type="text" class="form-control" name="preposition" id="preposition" value="{{ old('preposition', ($user != null) ? $user->preposition : "") }}">
                     @else
-                        {!! Form::text('preposition', ($user != null) ? $user->preposition : "", ['class' => 'form-control', 'disabled' => 'disabled']) !!}
+                        <input type="text" class="form-control" name="preposition" id="preposition" value="{{ old('preposition', ($user != null) ? $user->preposition : "") }}" disabled>
                     @endif
                 </div>
                 <div class="form-group col-md-5">
-                    {!! Form::label('lastname', 'Last name') !!}
+                    <label for="lastname">Last name</label>
                     @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                        {!! Form::text('lastname', ($user != null) ? $user->lastname : "", ['class' => 'form-control','required' => 'required']) !!}
+                        <input type="text" class="form-control" name="lastname" id="lastname" value="{{ old('lastname', ($user != null) ? $user->lastname : "") }}" required>
                     @else
-                        {!! Form::text('lastname', ($user != null) ? $user->lastname : "", ['class' => 'form-control','required' => 'required', 'disabled' => 'disabled']) !!}
+                        <input type="text" class="form-control" name="lastname" id="lastname" value="{{ old('lastname', ($user != null) ? $user->lastname : "") }}" required disabled>
                     @endif
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('email', 'Email address') !!}
-                    {!! Form::text('email', ($user != null) ? $user->email : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="email">Email address</label>
+                    <input type="text" class="form-control" name="email" id="email" value="{{ old('email', ($user != null) ? $user->email : "") }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('password', 'Password') !!}
-                    {!! Form::password('password', $fields['method'] === "POST" ? array('class'=>'form-control','required' => 'required', 'minlength' => 8): array('class'=>'form-control')) !!}
+                    <label for="password">Password</label>
+                    <input type="password" class="form-control" name="password" id="password" @if ($fields['method'] === "POST") required minlength="8" @endif>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('street', 'Street') !!}
-                    {!! Form::text('street', ($user != null) ? $user->street : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="street">Street</label>
+                    <input type="text" class="form-control" name="street" id="street" value="{{ old('street', ($user != null) ? $user->street : "") }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('houseNumber', 'House number') !!}
-                    {!! Form::text('houseNumber', ($user != null) ? $user->houseNumber : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="houseNumber">House number</label>
+                    <input type="text" class="form-control" name="houseNumber" id="houseNumber" value="{{ old('houseNumber', ($user != null) ? $user->houseNumber : "") }}" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('zipcode', 'Postal code') !!}
-                    {!! Form::text('zipcode', ($user != null) ? $user->zipcode : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="zipcode">Postal code</label>
+                    <input type="text" class="form-control" name="zipcode" id="zipcode" value="{{ old('zipcode', ($user != null) ? $user->zipcode : "") }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('city', 'City') !!}
-                    {!! Form::text('city', ($user != null) ? $user->city : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="city">City</label>
+                    <input type="text" class="form-control" name="city" id="city" value="{{ old('city', ($user != null) ? $user->city : "") }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('country', 'Country') !!}
-                    {!! Form::select('country',trans("countries"), ($user != null) ? $user->country : "NL", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="country">Country</label>
+                    <select name="country" id="country" class="form-control" required>
+                        @foreach (trans("countries") as $optionValue => $optionLabel)
+                            <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('country', ($user != null) ? $user->country : "NL"))>{{ $optionLabel }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('phonenumber', 'Phone number') !!}
-                    {!! Form::text('phonenumber', ($user != null) ? $user->phonenumber : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="phonenumber">Phone number</label>
+                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', ($user != null) ? $user->phonenumber : "") }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('phonenumber_alt', 'Alternative phone number') !!}
-                    {!! Form::text('phonenumber_alt', ($user != null) ? $user->phonenumber_alt : "", ['class' => 'form-control']) !!}
+                    <label for="phonenumber_alt">Alternative phone number</label>
+                    <input type="text" class="form-control" name="phonenumber_alt" id="phonenumber_alt" value="{{ old('phonenumber_alt', ($user != null) ? $user->phonenumber_alt : "") }}">
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('birthDay', 'Birthdate') !!}
+                    <label for="birthDay">Birthdate</label>
                     <div class="input-group date" id="birthDayBox" data-target-input="nearest">
                         <input type='text' class="form-control datetimepicker-input" id="birthDay" name="birthDay" data-target="#birthDayBox" value="{{($user != null) ? \Carbon\Carbon::parse($user->birthDay)->format('d-m-Y') : \Carbon\Carbon::now()->format('d-m-Y')}}" required="required">
                         <div class="input-group-append" data-target="#birthDayBox" data-toggle="datetimepicker">
@@ -109,20 +115,28 @@
                     </div>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('kind_of_member', 'Type of member') !!}
+                    <label for="kind_of_member">Type of member</label>
                     @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                        {!! Form::select('kind_of_member',trans('kind_of_member'), ($user != null) ? $user->kind_of_member : "", ['class' => 'form-control','required' => 'required','id' => 'kind_of_member']) !!}
+                        <select name="kind_of_member" id="kind_of_member" class="form-control" required>
+                            @foreach (trans('kind_of_member') as $optionValue => $optionLabel)
+                                <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('kind_of_member', ($user != null) ? $user->kind_of_member : ""))>{{ $optionLabel }}</option>
+                            @endforeach
+                        </select>
                     @else
-                        {!! Form::select('kind_of_member',trans('kind_of_member'), ($user != null) ? $user->kind_of_member : "", ['class' => 'form-control','required' => 'required','id' => 'kind_of_member', 'disabled' => 'disabled']) !!}
+                        <select name="kind_of_member" id="kind_of_member" class="form-control" required disabled>
+                            @foreach (trans('kind_of_member') as $optionValue => $optionLabel)
+                                <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('kind_of_member', ($user != null) ? $user->kind_of_member : ""))>{{ $optionLabel }}</option>
+                            @endforeach
+                        </select>
                     @endif
                 </div>
             </div>
             <div class="form-group">
-                {{Form::label('remark',  'Remarks')}}
+                <label for="remark">Remarks</label>
                 @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                    {{Form::text('remark',($user != null) ? $user->remark : "",array('class' => 'form-control'))}}
+                    <input type="text" class="form-control" name="remark" id="remark" value="{{ old('remark', ($user != null) ? $user->remark : "") }}">
                 @else
-                    {{Form::text('remark',($user != null) ? $user->remark : "",array('class' => 'form-control', 'disabled' => 'disabled'))}}
+                    <input type="text" class="form-control" name="remark" id="remark" value="{{ old('remark', ($user != null) ? $user->remark : "") }}" disabled>
                 @endif
             </div>
         </div>
@@ -134,17 +148,17 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('BIC', 'BIC') !!}
-                    {!! Form::text('BIC', ($user != null) ? $user->BIC : "", ['class' => 'form-control']) !!}
+                    <label for="BIC">BIC</label>
+                    <input type="text" class="form-control" name="BIC" id="BIC" value="{{ old('BIC', ($user != null) ? $user->BIC : "") }}">
                 </div>
                 <div class="form-group col-md-8">
-                    {!! Form::label('IBAN', 'IBAN') !!}
-                    {!! Form::text('IBAN', ($user != null) ? $user->IBAN : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="IBAN">IBAN</label>
+                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', ($user != null) ? $user->IBAN : "") }}" required>
                 </div>
             </div>
             <div class="form-check">
-                {!! Form::checkbox("incasso",true,($user != null)? $user->incasso === 1 : false,["class" => "form-check-input", "id" => "incasso"]) !!}
-                {!! Form::label("incasso", 'Accept Automatic Collection', ["class" => "form-check-label"]) !!}
+                <input type="checkbox" class="form-check-input" name="incasso" id="incasso" value="1" @checked(old('incasso', ! session()->hasOldInput() && $user != null && $user->incasso === 1))>
+                <label for="incasso" class="form-check-label">Accept Automatic Collection</label>
             </div>
         </div>
     </div>
@@ -155,40 +169,44 @@
         <div class="card-body">
             <div class="form-row">
                 <div class="form-group col-md-8">
-                    {!! Form::label('emergencyname', 'Contact name') !!}
-                    {!! Form::text('emergencyname', $user?->emergencyname, ['class' => 'form-control']) !!}
+                    <label for="emergencyname">Contact name</label>
+                    <input type="text" class="form-control" name="emergencyname" id="emergencyname" value="{{ old('emergencyname', ($user != null) ? $user->emergencyname : "") }}">
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencyrelation', 'Relationship') !!}
-                    {!! Form::text('emergencyrelation', $user?->emergencyrelation, ['class' => 'form-control', 'placeholder' => 'e.g. father, mother, partner, friend']) !!}
+                    <label for="emergencyrelation">Relationship</label>
+                    <input type="text" class="form-control" name="emergencyrelation" id="emergencyrelation" value="{{ old('emergencyrelation', ($user != null) ? $user->emergencyrelation : "") }}" placeholder="e.g. father, mother, partner, friend">
                 </div>
             </div>
             <div class="form-group">
-                {!! Form::label('emergencyNumber', 'Emergency phone number') !!}
-                {!! Form::text('emergencyNumber', ($user != null) ? $user->emergencyNumber : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="emergencyNumber">Emergency phone number</label>
+                <input type="text" class="form-control" name="emergencyNumber" id="emergencyNumber" value="{{ old('emergencyNumber', ($user != null) ? $user->emergencyNumber : "") }}" required>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    {!! Form::label('emergencystreet', 'Emergency address street') !!}
-                    {!! Form::text('emergencystreet', ($user != null) ? $user->emergencystreet : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencystreet">Emergency address street</label>
+                    <input type="text" class="form-control" name="emergencystreet" id="emergencystreet" value="{{ old('emergencystreet', ($user != null) ? $user->emergencystreet : "") }}" required>
                 </div>
                 <div class="form-group col-md-6">
-                    {!! Form::label('emergencyHouseNumber', 'Emergency address house number') !!}
-                    {!! Form::text('emergencyHouseNumber', ($user != null) ? $user->emergencyHouseNumber : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencyHouseNumber">Emergency address house number</label>
+                    <input type="text" class="form-control" name="emergencyHouseNumber" id="emergencyHouseNumber" value="{{ old('emergencyHouseNumber', ($user != null) ? $user->emergencyHouseNumber : "") }}" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencyzipcode', 'Emergency postal code') !!}
-                    {!! Form::text('emergencyzipcode', ($user != null) ? $user->emergencyzipcode : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencyzipcode">Emergency postal code</label>
+                    <input type="text" class="form-control" name="emergencyzipcode" id="emergencyzipcode" value="{{ old('emergencyzipcode', ($user != null) ? $user->emergencyzipcode : "") }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencycity', 'Emergency city') !!}
-                    {!! Form::text('emergencycity', ($user != null) ? $user->emergencycity : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencycity">Emergency city</label>
+                    <input type="text" class="form-control" name="emergencycity" id="emergencycity" value="{{ old('emergencycity', ($user != null) ? $user->emergencycity : "") }}" required>
                 </div>
                 <div class="form-group col-md-4">
-                    {!! Form::label('emergencycountry', 'Emergency country') !!}
-                    {!! Form::select('emergencycountry',trans("countries"), ($user != null) ? $user->emergencycountry : "NL", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="emergencycountry">Emergency country</label>
+                    <select name="emergencycountry" id="emergencycountry" class="form-control" required>
+                        @foreach (trans("countries") as $optionValue => $optionLabel)
+                            <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) old('emergencycountry', ($user != null) ? $user->emergencycountry : "NL"))>{{ $optionLabel }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
         </div>
@@ -215,11 +233,11 @@
         </div>
     @endif
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
+        <button type="submit" class="btn btn-primary">Save</button>
         <a class="btn btn-danger" href="{{ ($user == null) ? ('/users') : ('/users/' . $user->id)}}">{{'Cancel'}}</a>
     </div>
 
-    {!! Form::close() !!}
+    </form>
 @endsection
 
 @push('scripts')

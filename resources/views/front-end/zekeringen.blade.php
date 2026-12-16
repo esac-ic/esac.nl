@@ -26,16 +26,17 @@ TODO: voeg toe moet gewoon plusje worden
                     <div class="card-body">
                         <h4 class="card-title">{{'Add zekering'}}</h4>
                         @if (!Auth::guest())
-                            {!! Form::open(['method' => 'POST', 'url' => url('api/zekeringen')]) !!}
+                            <form method="POST" action="{{ url('api/zekeringen') }}">
+                                @csrf
                             <div class="form-group">
-                                {{Form::label('zekering_content', 'Inhoud')}}
-                                {!! Form::textarea('text','',['class'=> 'form-control','required' => 'required', 'maxlength' => 150, 'rows' => '3', 'id' => 'zekering_content']) !!}
+                                <label for="zekering_content">Inhoud</label>
+                                <textarea name="text" id="zekering_content" class="form-control" required maxlength="150" cols="50" rows="3">{{ old('text', '') }}</textarea>
                             </div>
                             <div class="form-group">
-                                {!! Form::submit('Voeg toe',['class'=> 'btn btn-primary']) !!}
+                                <button type="submit" class="btn btn-primary">Voeg toe</button>
                             </div>
-                            {{ csrf_field() }}
-                            {!! Form::close() !!}
+                            @csrf
+                            </form>
                         @else
                             {{'You need to be logged in to view the zekeringen'}}
                         @endif
