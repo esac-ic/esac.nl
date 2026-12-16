@@ -37,6 +37,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Initial',
             'emergencyzipcode' =>  '1111AA',
             'emergencycountry' => 'Initial',
+            'emergencyname' => 'Initial',
+            'emergencyrelation' => 'Mother',
             'birthday' => '1990-01-01',
             'IBAN' =>  '123456789',
             'kind_of_member' => 'Initial'
@@ -47,6 +49,27 @@ class UpdateUserTest extends \TestCase
         $this->member = User::factory()->member()->create([
             'email' => 'Initial', //email should change
         ]);
+    }
+
+    public function test_admin_can_save_member_without_emergency_contact()
+    {
+        $member = User::factory()->member()->create([
+            'emergencyname' => null,
+            'emergencyrelation' => null,
+        ]);
+
+        // The form sends the empty contact fields as empty strings
+        $response = $this->actingAs($this->admin)->patch('/users/' . $member->id, [
+            ...$member->only(['email', 'firstname', 'lastname', 'street', 'houseNumber', 'city', 'zipcode', 'country',
+                'phonenumber', 'emergencyNumber', 'emergencyHouseNumber', 'emergencystreet', 'emergencycity',
+                'emergencyzipcode', 'emergencycountry', 'IBAN', 'kind_of_member']),
+            'password' => '',
+            'birthDay' => '1990-02-02',
+            'emergencyname' => '',
+            'emergencyrelation' => '',
+        ]);
+
+        $response->assertSessionHasNoErrors()->assertRedirect('/users');
     }
 
     public function test_admin_updates_self_email_unchanged()
@@ -68,6 +91,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => $this->admin->kind_of_member,
@@ -105,6 +130,8 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newAdmin->emergencycity, $updateData['emergencycity']);
         $this->assertEquals($newAdmin->emergencyzipcode, $updateData['emergencyzipcode']);
         $this->assertEquals($newAdmin->emergencycountry, $updateData['emergencycountry']);
+        $this->assertEquals($newAdmin->emergencyname, $updateData['emergencyname']);
+        $this->assertEquals($newAdmin->emergencyrelation, $updateData['emergencyrelation']);
         $this->assertEquals($newAdmin->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newAdmin->IBAN, $updateData['IBAN']);
         $this->assertEquals($newAdmin->kind_of_member, $updateData['kind_of_member']);
@@ -129,6 +156,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => $this->admin->kind_of_member,
@@ -163,6 +192,8 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newAdmin->emergencycity, $updateData['emergencycity']);
         $this->assertEquals($newAdmin->emergencyzipcode, $updateData['emergencyzipcode']);
         $this->assertEquals($newAdmin->emergencycountry, $updateData['emergencycountry']);
+        $this->assertEquals($newAdmin->emergencyname, $updateData['emergencyname']);
+        $this->assertEquals($newAdmin->emergencyrelation, $updateData['emergencyrelation']);
         $this->assertEquals($newAdmin->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newAdmin->IBAN, $updateData['IBAN']);
     }
@@ -186,6 +217,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => 'reunist',
@@ -221,6 +254,8 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->emergencycity, $updateData['emergencycity']);
         $this->assertEquals($newMember->emergencyzipcode, $updateData['emergencyzipcode']);
         $this->assertEquals($newMember->emergencycountry, $updateData['emergencycountry']);
+        $this->assertEquals($newMember->emergencyname, $updateData['emergencyname']);
+        $this->assertEquals($newMember->emergencyrelation, $updateData['emergencyrelation']);
         $this->assertEquals($newMember->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newMember->IBAN, $updateData['IBAN']);
     }
@@ -245,6 +280,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => $this->member->kind_of_member,
@@ -281,6 +318,8 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->emergencycity, $updateData['emergencycity']);
         $this->assertEquals($newMember->emergencyzipcode, $updateData['emergencyzipcode']);
         $this->assertEquals($newMember->emergencycountry, $updateData['emergencycountry']);
+        $this->assertEquals($newMember->emergencyname, $updateData['emergencyname']);
+        $this->assertEquals($newMember->emergencyrelation, $updateData['emergencyrelation']);
         $this->assertEquals($newMember->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newMember->IBAN, $updateData['IBAN']);
         $this->assertEquals($newMember->kind_of_member, $updateData['kind_of_member']);
@@ -307,6 +346,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => 'Second',
@@ -352,6 +393,8 @@ class UpdateUserTest extends \TestCase
         $this->assertEquals($newMember->emergencycity, $updateData['emergencycity']);
         $this->assertEquals($newMember->emergencyzipcode, $updateData['emergencyzipcode']);
         $this->assertEquals($newMember->emergencycountry, $updateData['emergencycountry']);
+        $this->assertEquals($newMember->emergencyname, $updateData['emergencyname']);
+        $this->assertEquals($newMember->emergencyrelation, $updateData['emergencyrelation']);
         $this->assertEquals($newMember->birthDay, new Carbon($updateData['birthDay']));
         $this->assertEquals($newMember->IBAN, $updateData['IBAN']);
     }
@@ -376,6 +419,8 @@ class UpdateUserTest extends \TestCase
             'emergencycity' => 'Second',
             'emergencyzipcode' =>  '2222AA',
             'emergencycountry' => 'Second',
+            'emergencyname' => 'Second',
+            'emergencyrelation' => 'Sister',
             'birthDay' => '1990-02-02',
             'IBAN' =>  '234567891',
             'kind_of_member' => $this->member->kind_of_member,
