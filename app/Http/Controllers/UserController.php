@@ -211,6 +211,8 @@ class UserController extends Controller
             'emergencycity' => 'required|max:255',
             'emergencyzipcode' => 'required|max:255',
             'emergencycountry' => 'required|max:255',
+            'emergencyname' => 'nullable|required_with:emergencyrelation|max:255',
+            'emergencyrelation' => 'nullable|required_with:emergencyname|max:255',
             'birthDay' => 'required|date',
             'IBAN' => 'required|max:255',
         ]);

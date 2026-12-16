@@ -164,9 +164,23 @@
     </div>
     <div class="card mt-4">
         <div class="card-header">
-            <h3>{{'Emergency info'}}</h3>
+            <h3>{{'Emergency contact'}}</h3>
         </div>
         <div class="card-body">
+            <div class="form-row">
+                <div class="form-group col-md-8">
+                    <label for="emergencyname">Contact name</label>
+                    <input type="text" class="form-control" name="emergencyname" id="emergencyname" value="{{ old('emergencyname', ($user != null) ? $user->emergencyname : "") }}">
+                </div>
+                <div class="form-group col-md-4">
+                    <label for="emergencyrelation">Relationship</label>
+                    <input type="text" class="form-control" name="emergencyrelation" id="emergencyrelation" value="{{ old('emergencyrelation', ($user != null) ? $user->emergencyrelation : "") }}" placeholder="e.g. father, mother, partner, friend">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="emergencyNumber">Emergency phone number</label>
+                <input type="text" class="form-control" name="emergencyNumber" id="emergencyNumber" value="{{ old('emergencyNumber', ($user != null) ? $user->emergencyNumber : "") }}" required>
+            </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label for="emergencystreet">Emergency address street</label>
@@ -194,10 +208,6 @@
                         @endforeach
                     </select>
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="emergencyNumber">Emergency phone number</label>
-                <input type="text" class="form-control" name="emergencyNumber" id="emergencyNumber" value="{{ old('emergencyNumber', ($user != null) ? $user->emergencyNumber : "") }}" required>
             </div>
         </div>
     </div>
