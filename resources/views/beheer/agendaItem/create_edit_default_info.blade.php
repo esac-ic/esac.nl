@@ -57,5 +57,17 @@
                 <input type="checkbox" class="form-control" name="climbing_activity" id="climbing_activity" value="1" @checked(old('climbing_activity', ! session()->hasOldInput() && (($agendaItem != null) ? $agendaItem->climbing_activity : true)))>
             </div>
         </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="published_at">Publish on</label>
+                <div class="input-group date" id="published_atBox" data-target-input="nearest">
+                    <input type='text' class="form-control datetimepicker-input" id="published_at" name="published_at" data-target="#published_atBox" placeholder="{{'Hidden'}}" value="{{old('published_at', ($agendaItem != null) ? $agendaItem->publishDate() : now('Europe/Amsterdam')->format('d-m-Y H:i'))}}"/>
+                    <div class="input-group-append" data-target="#published_atBox" data-toggle="datetimepicker">
+                        <div class="input-group-text"><i class="ion-calendar"></i></div>
+                    </div>
+                </div>
+                <small class="form-text text-muted">{{'The event stays hidden until this moment. Clear it to keep the event hidden.'}}</small>
+            </div>
+        </div>
     </div>
 </div>
