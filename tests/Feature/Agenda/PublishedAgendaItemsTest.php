@@ -22,9 +22,9 @@ class PublishedAgendaItemsTest extends TestCase
     {
         parent::setUp();
         $startDate = Carbon::now()->addMonth();
-        $this->published = factory(AgendaItem::class)->create(['title' => 'Published event', 'startDate' => $startDate]);
-        $this->hidden = factory(AgendaItem::class)->create(['title' => 'Hidden event', 'startDate' => $startDate, 'published_at' => null]);
-        $this->scheduled = factory(AgendaItem::class)->create(['title' => 'Scheduled event', 'startDate' => $startDate, 'published_at' => Carbon::now()->addWeek()]);
+        $this->published = AgendaItem::factory()->create(['title' => 'Published event', 'startDate' => $startDate]);
+        $this->hidden = AgendaItem::factory()->create(['title' => 'Hidden event', 'startDate' => $startDate, 'published_at' => null]);
+        $this->scheduled = AgendaItem::factory()->create(['title' => 'Scheduled event', 'startDate' => $startDate, 'published_at' => Carbon::now()->addWeek()]);
     }
 
     /** @test */

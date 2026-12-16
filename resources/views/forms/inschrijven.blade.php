@@ -2,8 +2,9 @@
 
 @section('content')
 <div class="container intro-container" id="app">
-    {!! Form::open(['method' => 'POST', 'url' => $route]) !!}
-    {{ csrf_field() }}
+    <form method="POST" action="{{ url($route) }}">
+        @csrf
+    @csrf
         <div class="card">
             <div class="card-header">
                 <h3>{{ $applicationForm->name }}</h3>
@@ -14,9 +15,9 @@
         </div>
 
         <div class="my-4">
-            {!! Form::submit('Submit', ['class'=> 'btn btn-primary'] ) !!}
+            <button type="submit" class="btn btn-primary">Submit</button>
             <a class="btn btn-danger btn-close" href="{{url($cancleRoute)}}">{{'Cancel'}}</a>
         </div>
-    {!! Form::close() !!}
+    </form>
 </div>
 @endsection
