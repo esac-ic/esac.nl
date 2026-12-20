@@ -23,7 +23,7 @@
     "summernote": "^0.9.1",
     "tempusdominus-bootstrap-4": "^5.39.2",
     "tempusdominus-core": "^5.19.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "mitt": "^3.0.1",
