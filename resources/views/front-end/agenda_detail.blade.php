@@ -2,6 +2,12 @@
 
 @section('content')
     <div class="container intro-container pb-3">
+        @unless($agendaItem->isPublished())
+            <div class="alert alert-warning" role="alert">
+                {{$agendaItem->published_at ? 'This event is hidden until ' . $agendaItem->publishDate() . '.' : 'This event is hidden.'}}
+                {{'Only event managers can see this page.'}}
+            </div>
+        @endunless
         <div class="row d-flex align-items-stretch">
             <div class="col-lg-4 d-flex flex-wrap">
                 <div class="card w-100">
