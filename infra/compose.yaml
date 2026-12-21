@@ -10,7 +10,7 @@ x-app: &app
   volumes:
     - app-storage:/app/storage
   depends_on:
-    mysql:
+    mariadb:
       condition: service_healthy
   restart: unless-stopped
 
@@ -57,24 +57,23 @@ services:
     command: ["php", "artisan", "schedule:work"]
     healthcheck: *artisan-healthcheck
 
-  mysql:
-    image: mysql:9.7
+  mariadb:
+    image: mariadb:11.8
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE}
-      MYSQL_USER: ${DB_USERNAME}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    command: --innodb-buffer-pool-size=128M --performance-schema=OFF --max-connections=30
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - mariadb-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       retries: 12
     restart: unless-stopped
 
 volumes:
   app-storage:
-  mysql-data:
+  mariadb-data:
   caddy-data:
   caddy-config:

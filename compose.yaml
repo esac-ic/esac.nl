@@ -25,7 +25,7 @@ services:
     <<: *app
     command: ["sh", "infra/dev-setup.sh"]
     depends_on:
-      mysql:
+      mariadb:
         condition: service_healthy
       mailman-setup:
         condition: service_completed_successfully
@@ -66,10 +66,10 @@ services:
     init: true
 
   # Production's database, reachable from your computer
-  mysql:
+  mariadb:
     extends:
       file: infra/compose.yaml
-      service: mysql
+      service: mariadb
     ports:
       - "127.0.0.1:${FORWARD_DB_PORT:-3306}:3306"
     restart: "no"
@@ -79,10 +79,10 @@ services:
       start_interval: 1s
 
   # The tests' database, in memory: disk writes are what makes migrating slow, and nothing in it has to last
-  mysql-test:
+  mariadb-test:
     extends:
       file: infra/compose.yaml
-      service: mysql
+      service: mariadb
     volumes: !reset []
     tmpfs:
       - /var/lib/mysql
@@ -140,5 +140,5 @@ configs:
       GRANT ALL ON esac_testing.* TO '${DB_USERNAME:?Copy .env.example to .env first}'@'%';
 
 volumes:
-  mysql-data:
+  mariadb-data:
   mailman-data:

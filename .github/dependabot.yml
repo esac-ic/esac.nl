@@ -30,7 +30,7 @@ updates:
       default-days: 5
     ignore:
       # Upgrade majors by hand, LTS only
-      - dependency-name: "mysql"
+      - dependency-name: "mariadb"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "composer"
