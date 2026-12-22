@@ -22,7 +22,7 @@ Create an .env file from .env.example. The Docker setup works with the defaults;
 DB\_HOST, DB\_PORT, DB\_DATABASE, DB\_USERNAME and DB\_PASSWORD
 
 ### Development environment (Docker, easiest and works on any OS)
-The easiest method is using Docker, on windows this is the easiest with [Docker Desktop](https://www.docker.com/products/docker-desktop/). No local PHP, Composer, Node or MySQL required, and no problems pinning PHP/Node versions.
+The easiest method is using Docker, on windows this is the easiest with [Docker Desktop](https://www.docker.com/products/docker-desktop/). No local PHP, Composer, Node or MariaDB required, and no problems pinning PHP/Node versions.
 
 On windows: use WSL and make sure to clone to a WSL native path for performance reasons (ie `~/`(easiest) or `/home/yourusername`)
 <details>
@@ -65,7 +65,7 @@ A fresh seed (`./dev art migrate:fresh --seed`) also empties the local mail list
 
 PHP changes show up on the next page load. The `assets` container runs the Vite dev server: CSS changes apply without a reload, and Blade and JS changes reload the page (`./dev logs assets`).
 
-`./dev` has shortcuts for the common commands, e.g. `./dev art migrate`, `./dev logs` and `./dev mysql`; run `./dev` to see them all. Anything else runs in the app container, e.g. `./dev composer require foo/bar`, `./dev npm install foo` and `./dev bash`. Run npm that way too: packages installed by npm on a Mac or Windows itself don't work in the containers (`./dev npm ci` reinstalls them).
+`./dev` has shortcuts for the common commands, e.g. `./dev art migrate`, `./dev logs` and `./dev db`; run `./dev` to see them all. Anything else runs in the app container, e.g. `./dev composer require foo/bar`, `./dev npm install foo` and `./dev bash`. Run npm that way too: packages installed by npm on a Mac or Windows itself don't work in the containers (`./dev npm ci` reinstalls them).
 
 To step-debug with Xdebug, set `XDEBUG_MODE=debug` in `.env` and run `./dev up`. In your IDE, listen on port 9003 and map the project to `/app`.
 
@@ -88,16 +88,16 @@ Tests run against their own database, which is kept in memory
     sudo apt-get update
     sudo apt-get upgrade
     sudo apt-get --purge remove php-common
-    sudo apt-get install git php-common php-mysql php-cli php-gd php-curl php-dom php-zip composer mysql-server npm
+    sudo apt-get install git php-common php-mysql php-cli php-gd php-curl php-dom php-zip composer mariadb-server npm
     ```
-4. Start the MySQL (database) server, set a root password, create a database, and make MySQL start on root
+4. Start the MariaDB (database) server, set a root password, create a database, and make MariaDB start on boot
     ```
-    sudo service mysql start
-    sudo mysql
-    ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'YOUR_PASSWORD_HERE';
+    sudo service mariadb start
+    sudo mariadb
+    ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('YOUR_PASSWORD_HERE');
     CREATE DATABASE esac;
     exit
-    sudo update-rc.d mysql defaults
+    sudo update-rc.d mariadb defaults
     ```
 6. Clone the project repository 
     ```
@@ -161,7 +161,7 @@ Tests run against their own database, which is kept in memory
 7. Then run `php artisan serve` to start up the laravel development server.
 8. Go to localhost:8000 in your favorite browser to view your own version of the ESAC website
 
-If you get errors that you cannot access the database or that the database is down, you can start mysql using `sudo service mysql start`. If you want to, you can check if mysql is running with `sudo service mysql status`.
+If you get errors that you cannot access the database or that the database is down, you can start MariaDB using `sudo service mariadb start`. If you want to, you can check if MariaDB is running with `sudo service mariadb status`.
 
 ### Reseeding the database
 If you want to reseed the database because, for example, you want to regenerate the agenda items, run the following commands:

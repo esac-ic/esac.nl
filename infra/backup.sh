@@ -9,11 +9,15 @@ set -a; . ./backup.env; set +a
 mkdir -p dump
 trap 'rm -f dump/esac.sql' EXIT
 
-docker compose exec -T mysql sh -c '
-  export MYSQL_PWD="$MYSQL_PASSWORD"
-  mysqldump -u"$MYSQL_USER" --no-tablespaces --single-transaction --routines --triggers --events --set-gtid-purged=OFF \
-    --ignore-table="$MYSQL_DATABASE.sessions" --databases "$MYSQL_DATABASE" &&
-  mysqldump -u"$MYSQL_USER" --no-tablespaces --no-data "$MYSQL_DATABASE" sessions' < /dev/null > dump/esac.sql
+# Sessions and cache are dumped without their rows
+docker compose exec -T mariadb sh -c '
+  export MYSQL_PWD="$MARIADB_PASSWORD"
+  structure_only=$(mariadb -u"$MARIADB_USER" -N -e "SELECT table_name FROM information_schema.tables
+    WHERE table_schema = DATABASE() AND table_name IN (\"sessions\", \"cache\", \"cache_locks\")" "$MARIADB_DATABASE") &&
+  mariadb-dump -u"$MARIADB_USER" --single-transaction --routines --triggers --events \
+    --ignore-table="$MARIADB_DATABASE.sessions" --ignore-table="$MARIADB_DATABASE.cache" --ignore-table="$MARIADB_DATABASE.cache_locks" \
+    --databases "$MARIADB_DATABASE" &&
+  mariadb-dump -u"$MARIADB_USER" --no-data "$MARIADB_DATABASE" $structure_only' < /dev/null > dump/esac.sql
 grep -q "^-- Dump completed" dump/esac.sql
 
 restic() {
