@@ -30,10 +30,15 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\PendingUserCreated::class => [
             \App\Listeners\LogPendingUserCreated::class,
         ],
+        \App\Events\MemberDetailsChanged::class => [
+            \App\Listeners\SyncMemberToEboekhouden::class,
+            \App\Listeners\LogMemberDetailsChanged::class,
+        ],
     ];
 
     protected $subscribe = [
         \App\Listeners\UpdateMemberTypeMaillists::class,
+        \App\Listeners\SyncMembershipToEboekhouden::class,
     ];
 
     /**

@@ -24,10 +24,11 @@ class UserFactory extends Factory
             'lastname' => $lastName,
             'preposition' => $preposition,
             'street' => fake()->streetName(),
-            'houseNumber' => fake()->randomNumber(),
+            'houseNumber' => fake()->buildingNumber(), // text, like the form sends it
             'city' => fake()->city(),
             'zipcode' => fake()->postcode(),
-            'country' => fake()->country(),
+            // at most the 50 characters e-Boekhouden allows (Faker has a few longer ones)
+            'country' => fake()->valid(fn (string $country) => mb_strlen($country) <= 50)->country(),
             'phonenumber' => fake()->unique()->phoneNumber(),
             'phonenumber_alt' => fake()->phoneNumber(),
             'emergencyNumber' => fake()->phoneNumber(),
@@ -41,7 +42,6 @@ class UserFactory extends Factory
             'birthday' => fake()->date(),
             'kind_of_member' => fake()->randomElement(User::KINDS_OF_MEMBER),
             'IBAN' => fake()->iban(),
-            'BIC' => fake()->bankAccountNumber(),
             'incasso' => fake()->boolean(),
             'remark' => fake()->sentence(),
         ];

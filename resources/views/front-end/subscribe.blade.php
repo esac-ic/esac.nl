@@ -92,7 +92,7 @@
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label for="phonenumber">Phone number</label>
-                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', '') }}" required>
+                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', '') }}" required spellcheck="false">
                 </div>
                 <div class="form-group col-md-6">
                     <label for="birthDay">Birthdate</label>
@@ -112,13 +112,9 @@
         </div>
         <div class="card-body">
             <div class="form-row">
-                <div class="form-group col-md-4">
-                    <label for="BIC">BIC</label>
-                    <input type="text" class="form-control" name="BIC" id="BIC" value="{{ old('BIC', '') }}">
-                </div>
                 <div class="form-group col-md-8">
                     <label for="IBAN">IBAN</label>
-                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', '') }}" required>
+                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', '') }}" required autocapitalize="characters" spellcheck="false">
                 </div>
             </div>
         </div>

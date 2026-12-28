@@ -33,7 +33,7 @@ class StorePendingUserTest extends \TestCase
             'emergencyname' => 'Initial',
             'emergencyrelation' => 'Father',
             'birthDay' => '1990-01-01',
-            'IBAN' =>  '123456789',
+            'IBAN' =>  'BE71096123456769',
             'g-recaptcha-response' => 'True',
             'incasso' => 'True',
             'privacy_policy' => 'True',
@@ -69,7 +69,7 @@ class StorePendingUserTest extends \TestCase
         $this->assertEquals('Initial', $user->emergencycountry);
         $this->assertEquals('Initial', $user->emergencyname);
         $this->assertEquals('Father', $user->emergencyrelation);
-        $this->assertEquals('123456789', $user->IBAN);
+        $this->assertEquals('BE71096123456769', $user->IBAN);
 
         $this->assertEquals(new Carbon('1990-01-01'), $user->birthDay);
         $this->assertEquals(1, $user->incasso);

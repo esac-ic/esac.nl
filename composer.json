@@ -11,6 +11,7 @@
         "php": "^8.3",
         "eluceo/ical": "^2.12",
         "intervention/image": "^2.7",
+        "intervention/validation": "^4.7",
         "laravel/framework": "^10.49",
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.2",

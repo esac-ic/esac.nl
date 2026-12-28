@@ -97,11 +97,11 @@
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label for="phonenumber">Phone number</label>
-                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', ($user != null) ? $user->phonenumber : "") }}" required>
+                    <input type="text" class="form-control" name="phonenumber" id="phonenumber" value="{{ old('phonenumber', ($user != null) ? $user->phonenumber : "") }}" required spellcheck="false">
                 </div>
                 <div class="form-group col-md-6">
                     <label for="phonenumber_alt">Alternative phone number</label>
-                    <input type="text" class="form-control" name="phonenumber_alt" id="phonenumber_alt" value="{{ old('phonenumber_alt', ($user != null) ? $user->phonenumber_alt : "") }}">
+                    <input type="text" class="form-control" name="phonenumber_alt" id="phonenumber_alt" value="{{ old('phonenumber_alt', ($user != null) ? $user->phonenumber_alt : "") }}" spellcheck="false">
                 </div>
             </div>
             <div class="form-row">
@@ -147,13 +147,9 @@
         </div>
         <div class="card-body">
             <div class="form-row">
-                <div class="form-group col-md-4">
-                    <label for="BIC">BIC</label>
-                    <input type="text" class="form-control" name="BIC" id="BIC" value="{{ old('BIC', ($user != null) ? $user->BIC : "") }}">
-                </div>
                 <div class="form-group col-md-8">
                     <label for="IBAN">IBAN</label>
-                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', ($user != null) ? $user->IBAN : "") }}" required>
+                    <input type="text" class="form-control" name="IBAN" id="IBAN" value="{{ old('IBAN', ($user != null) ? $user->IBAN : "") }}" required autocapitalize="characters" spellcheck="false">
                 </div>
             </div>
             <div class="form-check">
