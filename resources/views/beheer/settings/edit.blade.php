@@ -10,19 +10,21 @@
             <h3>{{'Edit settings'}}</h3>
         </div>
         <div class="card-body">
-            {{Form::open(array('url'=>'/beheer/settings','method'=> 'PUT','files' => 'true'))}}
+            <form method="POST" action="{{ url('/beheer/settings') }}" enctype="multipart/form-data">
+                @csrf
+            @method('PUT')
             @foreach($settings as $setting)
                 <div class="form-group">
-                    {{ Form::label('setting['. $setting->name . ']', trans('settings.' . $setting->name)) }}
-                    {{Form::text('setting['. $setting->name . ']',$setting->value,['class' => 'form-control'])}}
+                    <label for="{{ 'setting['. $setting->name . ']' }}">{{ trans('settings.' . $setting->name) }}</label>
+                    <input type="text" class="form-control" name="{{ 'setting['. $setting->name . ']' }}" id="{{ 'setting['. $setting->name . ']' }}" value="{{ old('setting['. $setting->name . ']', $setting->value) }}">
                 </div>
             @endforeach
         </div>
     </div>
 
     <div class="my-4">
-        {{Form::submit('Save', array('class' => 'btn btn-primary'))}}
+        <button type="submit" class="btn btn-primary">Save</button>
         <a class="btn btn-danger btn-close" href="{{url('/beheer/settings')}}">{{'Cancel'}}</a>
-        {!! Form::close() !!}
+        </form>
     </div>
 @endsection

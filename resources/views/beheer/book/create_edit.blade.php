@@ -24,35 +24,37 @@
             <h3>{{$fields['title']}}</h3>
         </div>
         <div class="card-body">
-            {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+            <form method="POST" action="{{ url($fields['url']) }}">
+                @csrf
+                @method($fields['method'])
             <div class="form-group">
-                {!! Form::label('title', 'Title') !!}
-                {!! Form::text('title', ($book != null) ? $book->title : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="title">Title</label>
+                <input type="text" class="form-control" name="title" id="title" value="{{ old('title', ($book != null) ? $book->title : "") }}" required>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-3">
-                    {!! Form::label('year', 'Year') !!}
-                    {!! Form::number('year', ($book != null) ? $book->year : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="year">Year</label>
+                    <input type="number" class="form-control" name="year" id="year" value="{{ old('year', ($book != null) ? $book->year : "") }}" required>
                 </div>
                 <div class="form-group col-md-3">
-                    {!! Form::label('country', 'Country') !!}
-                    {!! Form::text('country', ($book != null) ? $book->country : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="country">Country</label>
+                    <input type="text" class="form-control" name="country" id="country" value="{{ old('country', ($book != null) ? $book->country : "") }}" required>
                 </div>
                 <div class="form-group col-md-3">
-                    {!! Form::label('type', 'Type') !!}
-                    {!! Form::text('type', ($book != null) ? $book->type : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="type">Type</label>
+                    <input type="text" class="form-control" name="type" id="type" value="{{ old('type', ($book != null) ? $book->type : "") }}" required>
                 </div>
                 <div class="form-group col-md-3">
-                    {!! Form::label('code', 'Code') !!}
-                    {!! Form::text('code', ($book != null) ? $book->code : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="code">Code</label>
+                    <input type="text" class="form-control" name="code" id="code" value="{{ old('code', ($book != null) ? $book->code : "") }}" required>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Save</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ ($book == null) ? ('/books') : ('/books/' . $book->id)}}">{{'Cancel'}}</a>
     </div>
 @endsection

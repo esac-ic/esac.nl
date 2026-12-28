@@ -20,7 +20,9 @@
     @endif
 
     <div id="app">
-        {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+        <form method="POST" action="{{ url($fields['url']) }}">
+            @csrf
+            @method($fields['method'])
             <div class="card">
                 <div class="card-header">
                     <h3>{{$fields['title']}}</h3>
@@ -30,8 +32,8 @@
                     <input name="amount_of_formrows" type="hidden" id="amount_of_formrows" value="0">
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            {!! Form::label('name', 'Name') !!}
-                            {!! Form::text('name', ($applicationForm != null) ? $applicationForm->name : "", ['class' => 'form-control','required' => 'required']) !!}
+                            <label for="name">Name</label>
+                            <input type="text" class="form-control" name="name" id="name" value="{{ old('name', ($applicationForm != null) ? $applicationForm->name : "") }}" required>
                         </div>
                     </div>
                 </div>
@@ -39,11 +41,11 @@
             <application-form :rows="{{ json_encode($rows) }}"></application-form>
 
             <div class="my-4">
-                {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
+                <button type="submit" class="btn btn-primary">Save</button>
                 <a class="btn btn-danger btn-close" href="{{ ($applicationForm == null) ? route('beheer.applicationForms.index') : route('beheer.applicationForms.show', $applicationForm->id)}}">
                     {{'Cancel'}}
                 </a>
             </div>
-        {!! Form::close() !!}
+        </form>
     </div>
 @endsection

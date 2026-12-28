@@ -19,14 +19,16 @@
             <h3>{{$fields['title']}}</h3>
         </div>
         <div class="card-body">
-            {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+            <form method="POST" action="{{ url($fields['url']) }}">
+                @csrf
+                @method($fields['method'])
             <input type="hidden" name="id" value="{{($mailList != null) ? $mailList->getAddress() : ""}}">
             <div class="form-group">
-                {!! Form::label('address', 'Email') !!}
+                <label for="address">Email</label>
                 <div class="input-group">
-                    {!! Form::text('address', ($mailList != null) ? explode('@',$mailList->getAddress())[0] : "", ['class' => 'form-control','required' => 'required','aria-describedby' => 'basic-addon3']) !!}
+                    <input type="text" class="form-control" name="address" id="address" value="{{ old('address', ($mailList != null) ? explode('@',$mailList->getAddress())[0] : "") }}" required aria-describedby="basic-addon3">
                     <div class="input-group-append">
-                        <span class="input-group-text" id="basic-addon3">{{env("MAIL_MAN_DOMAIN")}}</span>
+                        <span class="input-group-text" id="basic-addon3">{{ config('mailman.domain') }}</span>
                     </div>
                 </div>
             </div>
@@ -34,8 +36,8 @@
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Save</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ ($mailList == null) ? ('/mailList') : ('/mailList/' . $mailList->address)}}">{{'Cancel'}}</a>
     </div>
 @endsection

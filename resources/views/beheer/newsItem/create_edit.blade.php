@@ -20,18 +20,20 @@
             </ul>
         @endif
 
-        {!! Form::open(['method' => $fields['method'], 'url' => $fields['url'],'enctype' => 'multipart/form-data'])  !!}
+        <form method="POST" action="{{ url($fields['url']) }}" enctype="multipart/form-data">
+            @csrf
+            @method($fields['method'])
         <div class="card">
             <div class="card-header">
                 <h3>{{$fields['title']}}</h3>
             </div>
             <div class="card-body">
                 <div class="form-group">
-                    {!! Form::label('title', 'Title') !!}
-                    {!! Form::text('title', ($newsItem != null) ? $newsItem->title : "", ['class' => 'form-control','required' => 'required']) !!}
+                    <label for="title">Title</label>
+                    <input type="text" class="form-control" name="title" id="title" value="{{ old('title', ($newsItem != null) ? $newsItem->title : "") }}" required>
                 </div>
                 <div class="form-group">
-                    {!! Form::label('author', 'Author') !!}
+                    <label for="author">Author</label>
                     <auto-complete-field
                             name="author"
                             url="{{ route('user.autoComplete') }}"
@@ -47,15 +49,15 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    {{Form::label('text',  'News message')}}
-                    {{Form::textarea('text',($newsItem != null) ?  $newsItem->text : "",array('class' => 'form-control', 'id' => 'content'))}}
+                    <label for="text">News message</label>
+                    <textarea name="text" id="content" class="form-control" cols="50" rows="10">{{ old('text', ($newsItem != null) ? $newsItem->text : "") }}</textarea>
                 </div>
             </div>
         </div>
 
         <div class="my-4">
-            {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-            {!! Form::close() !!}
+            <button type="submit" class="btn btn-primary">Save</button>
+            </form>
             <a class="btn btn-danger btn-close" href="{{ ($newsItem == null) ? ('/newsItems') : ('/newsItems/' . $newsItem->id)}}">Cancel</a>
         </div>
     </div>

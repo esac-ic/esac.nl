@@ -76,6 +76,8 @@ class UsersExport implements FromCollection, WithTitle, WithHeadings, ShouldAuto
             'Emergency city',
             'Emergency postal code',
             'Emergency country',
+            'Emergency contact name',
+            'Emergency contact relationship',
             'Birthdate',
             'Kind of member',
             'IBAN',

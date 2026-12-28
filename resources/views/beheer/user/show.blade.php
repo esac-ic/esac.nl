@@ -22,9 +22,11 @@
         <div class="col-md-6">
             <div class="btn-group mt-2 float-md-right" role="group" aria-label="Actions">
             @if($user->isPendingMember() and \Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                {{ Form::open(array('url' => '/users/'.$user->id . '/approveAsPendingMember', 'method' => 'patch')) }}
+                <form method="POST" action="{{ url('/users/'.$user->id . '/approveAsPendingMember') }}">
+                    @csrf
+                @method('PATCH')
                 <button type="submit" class="btn btn-success"><em class="ion-checkmark"></em> {{'Approve as member'}}</button>
-                {{ Form::close() }}
+                </form>
 
                 <form method="post"
                       action="{{ route("users.removeAsPendingMember", $user) }}"
@@ -36,9 +38,11 @@
                 </form>
             @else
                 @if($user->isOldMember() and \Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
-                    {{ Form::open(array('url' => '/users/'.$user->id . '/makeActiveMember', 'method' => 'patch')) }}
+                    <form method="POST" action="{{ url('/users/'.$user->id . '/makeActiveMember') }}">
+                        @csrf
+                    @method('PATCH')
                         <button type="submit" class="btn btn-success"><em class="ion-plus"></em> {{'Make active member'}}</button>
-                    {{ Form::close() }}
+                    </form>
                 @endif
                 <a href="{{url('/users/'.$user->id . '/edit' )}}" class="btn btn-primary">
                     <span title="{{'Edit'}}" class="ion-edit" aria-hidden="true"></span>
@@ -58,9 +62,11 @@
                 @endif
                 @if(\Illuminate\Support\Facades\Auth::user()->hasRole(Config::get('constants.Administrator')))
                     @if($user->isActiveMember())
-                        {{ Form::open(array('url' => '/users/'.$user->id . '/removeAsActiveMember', 'method' => 'patch')) }}
+                        <form method="POST" action="{{ url('/users/'.$user->id . '/removeAsActiveMember') }}">
+                            @csrf
+                        @method('PATCH')
                         <button type="submit" class="btn btn-danger"><em class="ion-trash-a"></em> {{'Remove as active member'}}</button>
-                        {{ Form::close() }}
+                        </form>
                     @endif
                 @endif
             @endif
@@ -80,7 +86,7 @@
                     <a class="nav-link" id="tab2" data-toggle="tab" href="#tab2-content" role="tab" aria-controls="billing" aria-selected="false">{{'Financial'}}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="tab3" data-toggle="tab" href="#tab3-content" role="tab" aria-controls="security" aria-selected="false">{{'Emergency info'}}</a>
+                    <a class="nav-link" id="tab3" data-toggle="tab" href="#tab3-content" role="tab" aria-controls="security" aria-selected="false">{{'Emergency contact'}}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" id="tab3" data-toggle="tab" href="#rols" role="tab" aria-controls="security" aria-selected="false">{{'Roles'}}</a>
@@ -195,6 +201,18 @@
                 <div class="tab-pane fade" id="tab3-content" role="tabpanel" aria-labelledby="tab3-content">
                     <table class="table table-striped" style="width:100%">
                         <tr>
+                            <td>{{'Emergency contact'}}</td>
+                            <td>{{$user->emergencyname}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{'Relationship'}}</td>
+                            <td>{{$user->emergencyrelation}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{'Emergency phone number'}}</td>
+                            <td>{{$user->emergencyNumber}}</td>
+                        </tr>
+                        <tr>
                             <td>{{'Emergency address street'}}</td>
                             <td>{{$user->emergencystreet}}</td>
                         </tr>
@@ -213,10 +231,6 @@
                         <tr>
                             <td>{{'Emergency address country'}}</td>
                             <td>{{trans('countries.' . $user->emergencycountry)}}</td>
-                        </tr>
-                        <tr>
-                            <td>{{'Emergency phone number'}}</td>
-                            <td>{{$user->emergencyNumber}}</td>
                         </tr>
                     </table>
                 </div>
@@ -265,8 +279,10 @@
                                     <a href="{{url('/users/' . $user->id . '/addCertificate/' . $certificate->id)}}" onclick="event.preventDefault(); document.getElementById('delete-usercertificate-{{$certificate->id}}').submit();">
                                         <span title="Remove Certificate" class="ion-trash-a" aria-hidden="true"></span>
                                     </a>
-                                    {{ Form::open(array('url' => '/users/' . $user->id . '/addCertificate/' . $certificate->id, 'method' => 'delete', "id"   => "delete-usercertificate-$certificate->id")) }}
-                                    {{ Form::close() }}
+                                    <form method="POST" action="{{ url('/users/' . $user->id . '/addCertificate/' . $certificate->id) }}" id="{{ "delete-usercertificate-$certificate->id" }}">
+                                        @csrf
+                                    @method('DELETE')
+                                    </form>
                                 </td>
                             </tr>
                         @endforeach

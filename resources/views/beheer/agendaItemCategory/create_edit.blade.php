@@ -24,17 +24,19 @@
             <h3>{{$fields['title']}}</h3>
         </div>
         <div class="card-body">
-            {!! Form::open(['method' => $fields['method'], 'url' => $fields['url']]) !!}
+            <form method="POST" action="{{ url($fields['url']) }}">
+                @csrf
+                @method($fields['method'])
             <div class="form-group">
-                {!! Form::label('name', 'Name') !!}
-                {!! Form::text('name', ($agendaItemCategory != null) ? $agendaItemCategory->name : "", ['class' => 'form-control','required' => 'required']) !!}
+                <label for="name">Name</label>
+                <input type="text" class="form-control" name="name" id="name" value="{{ old('name', ($agendaItemCategory != null) ? $agendaItemCategory->name : "") }}" required>
             </div>
         </div>
     </div>
 
     <div class="my-4">
-        {!! Form::submit('Save', ['class'=> 'btn btn-primary'] ) !!}
-        {!! Form::close() !!}
+        <button type="submit" class="btn btn-primary">Save</button>
+        </form>
         <a class="btn btn-danger btn-close" href="{{ ($agendaItemCategory == null) ? ('/agendaItemCategories') : ('/agendaItemCategories/' . $agendaItemCategory->id)}}">{{'Cancel'}}</a>
     </div>
 @endsection

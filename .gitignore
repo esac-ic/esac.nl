@@ -11,9 +11,11 @@ public/storage
 /public/hot
 composer.phar
 .phpunit.result.cache
-.phpunit.cache
+/.phpunit.cache
 .devbox
 devbox.d
 devbox.json
 devbox.lock
 process-compose.yml
+/.phpunit.cache
+/coverage.xml
