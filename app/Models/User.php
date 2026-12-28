@@ -107,7 +107,8 @@ class User extends Authenticatable
         if ($iban === null) {
             return null;
         }
-        $withoutSpaces = preg_replace('/[\s\x{00A0}\x{2007}\x{202F}]+/u', '', $iban) ?? preg_replace('/\s+/', '', $iban);
+        // null only for broken UTF-8: then nothing usable is left, and the IBAN rules refuse it
+        $withoutSpaces = preg_replace('/[\s\x{00A0}\x{2007}\x{202F}]+/u', '', $iban) ?? '';
         return strtoupper($withoutSpaces);
     }
 

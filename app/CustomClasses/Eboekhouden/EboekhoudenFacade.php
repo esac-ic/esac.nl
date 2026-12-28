@@ -26,11 +26,6 @@ class EboekhoudenFacade
         'doNotReceiveNewsletters', 'ledgerId', 'mandate', 'mandateType', 'mandateId', 'mandateSignedDate',
     ];
 
-    private const MAX_LENGTHS = [
-        'name' => 100, 'address' => 150, 'postalCode' => 50, 'city' => 50, 'country' => 50,
-        'phoneNumber' => 50, 'emailAddress' => 150, 'iban' => 50, 'note' => 40000,
-    ];
-
     /** How long a sync of one member may hold its lock. */
     private const SYNC_LOCK_SECONDS = 120;
 
@@ -159,6 +154,9 @@ class EboekhoudenFacade
     private function syncAndRecordNow(User $user, bool $dryRun): SyncResult
     {
         try {
+            if (!$dryRun) {
+                $user->refresh();
+            }
             // If a member returned, first reactivate before running the sync
             $reactivate = $user->eboekhouden_deactivated_at !== null && $this->shouldSync($user);
             if ($reactivate && !$dryRun) {
@@ -178,7 +176,7 @@ class EboekhoudenFacade
                     'eboekhouden_anonymised_at' => null,
                 ])->saveQuietly();
             }
-            return $reactivate ? $result->withReactivated() : $result;
+            return $result;
         } catch (Throwable $e) {
             $message = self::errorMessage($e);
             if (!$dryRun) {
@@ -207,7 +205,6 @@ class EboekhoudenFacade
 
         if ($relation === null) {
             $data = $this->ownedFields($user) + $this->mandateFields($user, null) + $this->newRelationFields($user);
-            $this->assertLengths($data);
             if ($dryRun) {
                 return new SyncResult('create');
             }
@@ -356,8 +353,8 @@ class EboekhoudenFacade
             $fields['mandateType'] = 'D'; // continuous (recurring), not a one-time collection
         }
         if (!$hasMandate || empty($relation['mandateSignedDate'])) {
-            // when the member turned on incasso (for members from before it was stored: when they signed up)
-            $fields['mandateSignedDate'] = ($user->incasso_signed_at ?? $user->created_at)?->format('Y-m-d');
+            // when the member turned on incasso (the migration filled in the sign-up date for members from before)
+            $fields['mandateSignedDate'] = $user->incasso_signed_at?->format('Y-m-d');
         }
         return array_filter($fields, fn ($value) => $value !== null);
     }
@@ -378,7 +375,6 @@ class EboekhoudenFacade
             fn ($value) => $value !== null,
         );
         $data = array_merge($data, $changes, ['note' => $this->withNoteLine($relation['note'] ?? '', $what)]);
-        $this->assertLengths($data);
 
         $this->api->patch("/v1/relation/{$relation['id']}", $data);
     }
@@ -498,15 +494,5 @@ class EboekhoudenFacade
         return $what === 'updated' && preg_match(self::UPDATED_LINE, $note)
             ? preg_replace(self::UPDATED_LINE, $line, $note, 1)
             : ltrim(rtrim($note) . "\n" . $line);
-    }
-
-    /** @throws RelationDataTooLongException */
-    private function assertLengths(array $data): void
-    {
-        foreach (self::MAX_LENGTHS as $field => $max) {
-            if (isset($data[$field]) && mb_strlen((string) $data[$field]) > $max) {
-                throw new RelationDataTooLongException("The $field is longer than the $max characters e-Boekhouden allows");
-            }
-        }
     }
 }

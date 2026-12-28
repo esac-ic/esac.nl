@@ -388,16 +388,6 @@ class RelationSyncTest extends TestCase
         $this->assertSame('unchanged', $this->facade()->syncRelation($user->fresh())->action);
     }
 
-    public function test_too_long_data_is_refused_in_characters()
-    {
-        $user = $this->member(['firstname' => str_repeat('é', 60), 'lastname' => str_repeat('ë', 41)]);
-
-        $this->assertFalse($this->facade()->syncSafely($user));
-
-        $this->assertStringContainsString('name is longer than the 100 characters', $user->fresh()->eboekhouden_sync_error);
-        $this->assertSame([], $this->sent('POST', '/v1/relation'));
-    }
-
     public function test_a_dry_run_writes_nothing()
     {
         $user = $this->member();
@@ -453,5 +443,19 @@ class RelationSyncTest extends TestCase
         $this->assertSame('create', $facade->syncAndRecord($user)->action);
         $this->assertSame('unchanged', $facade->syncAndRecord($user->fresh())->action); // and the lock was released
         $this->assertCount(1, $this->sent('POST', '/v1/relation'));
+    }
+
+    public function test_a_sync_works_with_the_member_as_saved_by_the_sync_before_it()
+    {
+        // e.g. it waited for the lock while the other sync linked the relation: no second lookup or relation
+        $user = $this->member();
+        $relation = $this->relation(['code' => "lid_{$user->id}", 'name' => $user->getName(), 'emailAddress' => 'piet@example.org']);
+        User::whereKey($user->id)->update(['eboekhouden_id' => $relation['id']]); // $user still has no eboekhouden_id
+
+        $this->assertSame('update', $this->facade()->syncAndRecord($user)->action);
+
+        $this->assertSame($relation['id'], $user->eboekhouden_id);
+        $this->assertArrayNotHasKey('GET /v1/relation', $this->attempts); // went straight to the linked relation
+        $this->assertSame([], $this->sent('POST', '/v1/relation'));
     }
 }

@@ -6,7 +6,6 @@ use App\Events\MemberDetailsChanged;
 use App\Models\User;
 use App\Repositories\UserEventLogEntryRepository;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use ReflectionClass;
 
 
 class LogMemberDetailsChanged implements ShouldQueue
@@ -36,7 +35,8 @@ class LogMemberDetailsChanged implements ShouldQueue
             ->implode(', ');
 
         $this->logEntryRepository->create([
-            'event_type' => (new ReflectionClass($event))->getShortName(),
+            // a fixed name: the log is filtered on it, renaming the class must not change it for new entries
+            'event_type' => 'MemberDetailsChanged',
             'event_details' => "Details of {$event->user->getName()} changed: $changes" . $this->by($event),
             'user_id' => $event->user->id,
         ]);

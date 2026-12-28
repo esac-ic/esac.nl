@@ -24,7 +24,7 @@ class UserFactory extends Factory
             'lastname' => $lastName,
             'preposition' => $preposition,
             'street' => fake()->streetName(),
-            'houseNumber' => fake()->randomNumber(),
+            'houseNumber' => fake()->buildingNumber(), // text, like the form sends it
             'city' => fake()->city(),
             'zipcode' => fake()->postcode(),
             // at most the 50 characters e-Boekhouden allows (Faker has a few longer ones)

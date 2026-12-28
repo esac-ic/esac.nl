@@ -18,6 +18,7 @@ class UsersExportTest extends TestCase
         $user = User::withoutEvents(fn () => User::factory()->member()->create([
             'email' => 'piet@example.org', 'IBAN' => 'NL91ABNA0417164300', 'incasso' => true,
             'eboekhouden_id' => 42, 'eboekhouden_sync_error' => 'internal sync error',
+            'emergencyname' => 'Initial', 'emergencyrelation' => 'Father',
         ]));
         $certificate = new Certificate();
         $certificate->name = 'Klimvaardigheid 1';
@@ -34,6 +35,7 @@ class UsersExportTest extends TestCase
         $this->assertSame($user->id, $column('#'));
         $this->assertSame('piet@example.org', $column('Email address'));
         $this->assertSame('NL91ABNA0417164300', $column('IBAN'));
+        $this->assertSame('Father', $column('Emergency contact relationship'));
         $this->assertSame('KV1', $column('Certificates'));
         $this->assertNotContains('internal sync error', $row);
     }

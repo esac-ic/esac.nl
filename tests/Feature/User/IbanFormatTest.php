@@ -19,7 +19,8 @@ class IbanFormatTest extends TestCase
             'houseNumber' => '1', 'city' => 'Eindhoven', 'zipcode' => '1111AA', 'country' => 'NL',
             'phonenumber' => '123456789', 'emergencyNumber' => '123456789', 'emergencyHouseNumber' => '1',
             'emergencystreet' => 'Street', 'emergencycity' => 'Eindhoven', 'emergencyzipcode' => '1111AA',
-            'emergencycountry' => 'NL', 'birthDay' => '1990-01-01', 'IBAN' => $iban,
+            'emergencycountry' => 'NL', 'emergencyname' => 'Initial', 'emergencyrelation' => 'Father',
+            'birthDay' => '1990-01-01', 'IBAN' => $iban,
             'g-recaptcha-response' => 'True', 'incasso' => 'True', 'privacy_policy' => 'True', 'termsconditions' => 'True',
         ];
     }
@@ -47,9 +48,13 @@ class IbanFormatTest extends TestCase
         $this->assertSame('NL02ABNA0123456789', User::normalizeIban($iban));
     }
 
-    public function test_an_iban_with_invalid_utf8_is_still_normalized()
+    public function test_an_iban_with_invalid_utf8_is_refused()
     {
-        $this->assertSame("NL02ABNA\xFF0123456789", User::normalizeIban("nl02 abna\xFF 0123 4567 89"));
+        $this->assertSame('', User::normalizeIban("nl02 abna\xFF 0123 4567 89"));
+
+        Event::fake();
+        $this->post(route('user.signup'), $this->signupData("nl02 abna\xFF 0123 4567 89"))->assertSessionHasErrors('IBAN');
+        $this->assertNull(User::firstWhere('email', 'new@esac.nl'));
     }
 
     public function test_signup_accepts_an_iban_pasted_with_no_break_spaces()

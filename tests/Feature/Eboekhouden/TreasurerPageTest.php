@@ -260,46 +260,17 @@ class TreasurerPageTest extends TestCase
         $this->assertNull($user->fresh()->eboekhouden_deactivated_at);
     }
 
-    public function test_the_dry_run_of_the_sync_command_shows_a_reactivation_next_to_an_update()
+    public function test_the_sync_command_makes_a_returning_members_relation_active_again_but_a_dry_run_does_not()
     {
         $user = $this->leaver('A');
         $this->relations[$user->eboekhouden_id]['inactive'] = true;
         User::withoutEvents(fn () => $user->forceFill(['lid_af' => null, 'eboekhouden_deactivated_at' => now()->subDay()])->save());
 
-        $this->artisan('eboekhouden:sync')
-            ->expectsOutputToContain(', would be made active again')
-            ->expectsOutputToContain('(1 would also be made active again)')
-            ->assertSuccessful();
+        $this->artisan('eboekhouden:sync')->assertSuccessful();
         $this->assertTrue($this->relations[$user->eboekhouden_id]['inactive']);
         $this->assertNotNull($user->fresh()->eboekhouden_deactivated_at);
 
-        $this->artisan('eboekhouden:sync', ['--apply' => true])
-            ->expectsOutputToContain(', made active again')
-            ->expectsOutputToContain('(1 also made active again)')
-            ->assertSuccessful();
-        $this->assertFalse($this->relations[$user->eboekhouden_id]['inactive']);
-        $this->assertNull($user->fresh()->eboekhouden_deactivated_at);
-    }
-
-    public function test_a_reactivation_without_other_changes_is_shown_as_reactivate()
-    {
-        $user = $this->leaver('A');
-        User::withoutEvents(fn () => $user->forceFill(['lid_af' => null])->save());
-        $this->artisan('eboekhouden:sync', ['--apply' => true, '--user' => [$user->id]])->assertSuccessful();
-        $this->relations[$user->eboekhouden_id]['inactive'] = true;
-        User::withoutEvents(fn () => $user->forceFill(['eboekhouden_deactivated_at' => now()->subDay()])->save());
-
-        $this->artisan('eboekhouden:sync', ['--user' => [$user->id]])
-            ->expectsOutputToContain(sprintf('reactivate %5d  %s', $user->id, $user->getName()))
-            ->expectsOutputToContain('Would sync 1 active members: 1 reactivate')
-            ->doesntExpectOutputToContain('unchanged')
-            ->doesntExpectOutputToContain('active again')
-            ->assertSuccessful();
-        $this->assertTrue($this->relations[$user->eboekhouden_id]['inactive']);
-
-        $this->artisan('eboekhouden:sync', ['--apply' => true, '--user' => [$user->id]])
-            ->expectsOutputToContain('Synced 1 active members: 1 reactivate')
-            ->assertSuccessful();
+        $this->artisan('eboekhouden:sync', ['--apply' => true])->assertSuccessful();
         $this->assertFalse($this->relations[$user->eboekhouden_id]['inactive']);
         $this->assertNull($user->fresh()->eboekhouden_deactivated_at);
     }

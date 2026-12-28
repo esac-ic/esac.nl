@@ -14,7 +14,7 @@ class UsersExport implements FromCollection, WithTitle, WithHeadings, ShouldAuto
     private const COLUMNS = [
         'id', 'email', 'firstname', 'preposition', 'lastname', 'street', 'houseNumber', 'city', 'zipcode', 'country',
         'phonenumber', 'phonenumber_alt', 'emergencyNumber', 'emergencyHouseNumber', 'emergencystreet', 'emergencycity',
-        'emergencyzipcode', 'emergencycountry', 'birthDay', 'kind_of_member', 'IBAN', 'incasso', 'remark', 'created_at',
+        'emergencyzipcode', 'emergencycountry', 'emergencyname', 'emergencyrelation', 'birthDay', 'kind_of_member', 'IBAN', 'incasso', 'remark', 'created_at',
     ];
 
     private $userRepository;

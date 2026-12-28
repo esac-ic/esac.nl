@@ -4,7 +4,6 @@ namespace App\Validation;
 
 use App\Models\User;
 use App\Rules\MaxCombinedLength;
-use Closure;
 use Illuminate\Http\Request;
 use Intervention\Validation\Rules\Iban;
 
@@ -20,18 +19,6 @@ class MemberDetailsRules
     /** e-Boekhouden's maximum length of the address, made from street and house number. */
     public const ADDRESS_MAX = 150;
 
-    /**
-     * Prevent manual tempering with data
-     */
-    private static function text(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail) {
-            if (!is_scalar($value)) {
-                $fail("The {$attribute} field must be text.");
-            }
-        };
-    }
-
     /** Call before validating with rules(): the IBAN is validated as it will be stored, without spaces and in capitals. */
     public static function prepare(Request $request): void
     {
@@ -44,22 +31,22 @@ class MemberDetailsRules
     public static function rules(): array
     {
         return [
-            'firstname' => [self::text(), 'required', 'max:' . self::NAME_MAX],
-            'preposition' => [self::text(), 'nullable', 'max:' . self::NAME_MAX],
+            'firstname' => ['string', 'required', 'max:' . self::NAME_MAX],
+            'preposition' => ['string', 'nullable', 'max:' . self::NAME_MAX],
             'lastname' => [
-                self::text(), 'required', 'max:' . self::NAME_MAX,
+                'string', 'required', 'max:' . self::NAME_MAX,
                 new MaxCombinedLength(['firstname', 'preposition', 'lastname'], self::NAME_MAX, 'name'),
             ],
-            'street' => [self::text(), 'required', 'max:' . self::ADDRESS_MAX],
+            'street' => ['string', 'required', 'max:' . self::ADDRESS_MAX],
             'houseNumber' => [
-                self::text(), 'required', 'max:' . self::ADDRESS_MAX,
+                'string', 'required', 'max:' . self::ADDRESS_MAX,
                 new MaxCombinedLength(['street', 'houseNumber'], self::ADDRESS_MAX, 'address'),
             ],
-            'city' => [self::text(), 'required', 'max:50'],
-            'zipcode' => [self::text(), 'required', 'max:50'],
-            'country' => [self::text(), 'required', 'max:50'],
-            'phonenumber' => [self::text(), 'required', 'max:50'],
-            'IBAN' => ['bail', self::text(), 'required', 'max:50', new Iban()],
+            'city' => ['string', 'required', 'max:50'],
+            'zipcode' => ['string', 'required', 'max:50'],
+            'country' => ['string', 'required', 'max:50'],
+            'phonenumber' => ['string', 'required', 'max:50'],
+            'IBAN' => ['bail', 'string', 'required', 'max:50', new Iban()],
         ];
     }
 }
