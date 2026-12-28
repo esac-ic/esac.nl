@@ -238,7 +238,7 @@
                     <input type="checkbox" class="form-check-input" name="termsconditions" id="termsconditions" value="1" @checked(old('termsconditions'))>
                     <label for="termsconditions" class="form-check-label">Accept the Terms and Conditions</label>
                 </div>
-                <div class="g-recaptcha" data-sitekey="{{config('custom.google_recaptcha_key')}}"></div>
+                <div class="g-recaptcha" data-sitekey="{{config('services.recaptcha.key')}}"></div>
             </div>
         </div>
     </div>
