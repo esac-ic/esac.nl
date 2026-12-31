@@ -15,6 +15,9 @@
                 <a href="{{url('/agendaItems/'.$agendaItem->id . '/edit' )}}" class="btn btn-primary">
                     <em class="ion-edit"></em> {{'Edit'}}
                 </a>
+                <a href="{{url('/agenda/' . $agendaItem->id)}}" class="btn btn-primary">
+                    <em class="ion-eye"></em> {{'View on site'}}
+                </a>
                 @if(app('request')->input('back') != 'false')
                     <a href="{{url('/agendaItems/')}}" class="btn btn-primary">
                         <em class="ion-android-arrow-back"></em> {{'Back'}}
@@ -64,6 +67,10 @@
                 <tr>
                     <td>{{'Show certificates in the event item'}}</td>
                     <td>{{$agendaItem->climbing_activity ? 'Yes' : 'No'}}</td>
+                </tr>
+                <tr>
+                    <td>{{'Publish on'}}</td>
+                    <td>{{$agendaItem->publishDate() ?? 'Hidden'}}</td>
                 </tr>
                 <tr>
                     <td>{{'Created by'}}</td>

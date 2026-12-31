@@ -23,7 +23,7 @@ class ICalController extends Controller
             new DateTimeImmutable(date("Y", strtotime("+1 year")) . '-' . date("m") . '-' . date("d") . ' 00:00:00', $phpDateTimeZone),
         );
 
-        $agenda_items = AgendaItem::all();
+        $agenda_items = AgendaItem::published()->get();
         $calendar = new Calendar([]);
         $calendar->addTimeZone($timeZone);
 
@@ -43,10 +43,9 @@ class ICalController extends Controller
         $componentFactory = new CalendarFactory();
         $calendarComponent = $componentFactory->createCalendar($calendar);
 
-        // set Http headers
-        header('Content-Type: text/calendar; charset=utf-8');
-        header('Content-Disposition: attachment; filename="cal.ics"');
-
-        echo $calendarComponent;
+        return response((string) $calendarComponent, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="cal.ics"',
+        ]);
     }
 }

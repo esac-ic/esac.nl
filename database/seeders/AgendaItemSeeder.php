@@ -158,5 +158,6 @@ class AgendaItemSeeder extends Seeder
         $agendaItem->application_form_id = 2;
         $agendaItem->save();
 
+        AgendaItem::query()->update(['published_at' => Carbon::now()]);
     }
 }

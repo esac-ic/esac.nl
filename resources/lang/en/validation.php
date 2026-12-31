@@ -19,6 +19,7 @@ return [
         'incasso' => 'Automatic Collection',
         'emergencyname' => 'contact name',
         'emergencyrelation' => 'relationship',
+        'published_at' => 'publish date',
     ],
     'custom' => [
         'amount_of_formrows' => [

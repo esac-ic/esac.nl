@@ -22,6 +22,8 @@ class UserApplicationFormController extends Controller
 
     public function showRegistrationForm(AgendaItem $agendaItem)
     {
+        abort_unless($agendaItem->isVisibleTo(Auth::user()), 404);
+
         $user_id = Auth::user()->id;
 
         //check if the date has expired
@@ -70,6 +72,8 @@ class UserApplicationFormController extends Controller
 
     public function store(Request $request, AgendaItem $agendaItem, ApplicationFormRegistrationRepository $repository)
     {
+        abort_unless($agendaItem->isVisibleTo(Auth::user()), 404);
+
         //check if the user has already signed up
         $signup = ApplicationResponse::where('user_id', Auth::user()->id)
             ->where('inschrijf_form_id', $agendaItem->application_form_id)

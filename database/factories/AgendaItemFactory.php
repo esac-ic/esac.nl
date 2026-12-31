@@ -25,6 +25,7 @@ class AgendaItemFactory extends Factory
             'subscription_endDate' => fake()->date(),
             'image_url' => fake()->imageUrl(),
             'climbing_activity' => fake()->boolean(),
+            'published_at' => now(),
         ];
     }
 }
